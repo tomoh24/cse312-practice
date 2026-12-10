@@ -1,0 +1,1232 @@
+{
+ "topics": [
+  {
+   "id": "counting",
+   "name": "Counting",
+   "mark": "C"
+  },
+  {
+   "id": "probability",
+   "name": "Probability & Bayes",
+   "mark": "P"
+  },
+  {
+   "id": "expectation",
+   "name": "Expectation & variance",
+   "mark": "E"
+  },
+  {
+   "id": "discrete",
+   "name": "Discrete distributions",
+   "mark": "D"
+  },
+  {
+   "id": "continuous",
+   "name": "Continuous RVs",
+   "mark": "R"
+  },
+  {
+   "id": "clt",
+   "name": "Central limit theorem",
+   "mark": "L"
+  },
+  {
+   "id": "joint",
+   "name": "Joint & conditional",
+   "mark": "J"
+  },
+  {
+   "id": "bounds",
+   "name": "Tail bounds",
+   "mark": "T"
+  },
+  {
+   "id": "mle",
+   "name": "Maximum likelihood",
+   "mark": "M"
+  },
+  {
+   "id": "markov",
+   "name": "Markov chains",
+   "mark": "K"
+  }
+ ],
+ "problems": [
+  {
+   "id": "cou-1",
+   "topic": "counting",
+   "difficulty": "easy",
+   "title": "Passwords with no repeats",
+   "statement": "A password is 6 lowercase letters (26 choices each) with no letter used twice. How many passwords are possible?",
+   "hints": [
+    "Does order matter? Can letters repeat?",
+    "Fill the 6 positions one at a time."
+   ],
+   "steps": [
+    "Order matters and nothing repeats, so this is a 6-permutation of 26.",
+    "\\(26\\cdot25\\cdot24\\cdot23\\cdot22\\cdot21 = \\dfrac{26!}{20!}\\)."
+   ],
+   "answer": "\\(\\dfrac{26!}{20!} = 165{,}765{,}600\\)",
+   "tool": "k-permutation",
+   "minutes": 3
+  },
+  {
+   "id": "cou-2",
+   "topic": "counting",
+   "difficulty": "easy",
+   "title": "A committee with a feud",
+   "statement": "Choose a 4-person committee from 10 people. Two of them, Ana and Ben, refuse to serve together. How many committees are allowed?",
+   "hints": [
+    "Count all committees, then remove the bad ones.",
+    "A bad committee contains both Ana and Ben. How many ways to fill the other two seats?"
+   ],
+   "steps": [
+    "All committees: \\(\\binom{10}{4} = 210\\).",
+    "Bad committees contain both Ana and Ben; choose the other 2 from the remaining 8: \\(\\binom{8}{2} = 28\\).",
+    "Complement: \\(210 - 28\\)."
+   ],
+   "answer": "\\(182\\)",
+   "tool": "complement",
+   "minutes": 4
+  },
+  {
+   "id": "cou-3",
+   "topic": "counting",
+   "difficulty": "medium",
+   "title": "Integer solutions with a floor",
+   "statement": "How many integer solutions does \\(x_1+x_2+x_3+x_4 = 12\\) have with all \\(x_i \\ge 0\\) and \\(x_1 \\ge 2\\)?",
+   "hints": [
+    "Stars and bars counts nonnegative solutions.",
+    "Handle \\(x_1\\ge2\\) by giving \\(x_1\\) two stars up front."
+   ],
+   "steps": [
+    "Substitute \\(y_1 = x_1 - 2 \\ge 0\\): now \\(y_1+x_2+x_3+x_4 = 10\\).",
+    "Stars and bars with \\(n=10\\) stars and \\(k=4\\) bins: \\(\\binom{10+4-1}{4-1} = \\binom{13}{3}\\)."
+   ],
+   "answer": "\\(\\binom{13}{3} = 286\\)",
+   "tool": "stars and bars",
+   "minutes": 5
+  },
+  {
+   "id": "cou-4",
+   "topic": "counting",
+   "difficulty": "easy",
+   "title": "Rearranging PEPPER",
+   "statement": "How many distinct arrangements of the letters in PEPPER are there?",
+   "hints": [
+    "Count letters of each type.",
+    "Divide out swaps of identical letters."
+   ],
+   "steps": [
+    "6 letters: P×3, E×2, R×1.",
+    "Multinomial: \\(\\dfrac{6!}{3!\\,2!\\,1!} = \\dfrac{720}{12}\\)."
+   ],
+   "answer": "\\(60\\)",
+   "tool": "multinomial",
+   "minutes": 3
+  },
+  {
+   "id": "cou-5",
+   "topic": "counting",
+   "difficulty": "medium",
+   "title": "Divisible by 3, 5 or 7",
+   "statement": "How many integers from 1 to 1000 are divisible by 3, 5, or 7?",
+   "hints": [
+    "“Or” over overlapping sets: inclusion-exclusion.",
+    "A number divisible by 3 and 5 is divisible by 15."
+   ],
+   "steps": [
+    "Singles: \\(\\lfloor 1000/3\\rfloor + \\lfloor1000/5\\rfloor + \\lfloor1000/7\\rfloor = 333+200+142 = 675\\).",
+    "Pairs: \\(\\lfloor1000/15\\rfloor + \\lfloor1000/21\\rfloor + \\lfloor1000/35\\rfloor = 66+47+28 = 141\\).",
+    "Triple: \\(\\lfloor1000/105\\rfloor = 9\\).",
+    "Total: \\(675 - 141 + 9\\)."
+   ],
+   "answer": "\\(543\\)",
+   "tool": "inclusion-exclusion",
+   "minutes": 6
+  },
+  {
+   "id": "cou-6",
+   "topic": "counting",
+   "difficulty": "hard",
+   "title": "Two pair in poker",
+   "statement": "How many 5-card hands from a standard 52-card deck are “two pair” (two cards of one rank, two of another rank, and a fifth card of a third rank)?",
+   "hints": [
+    "Choose the two pair ranks together, as a set, so you don’t count the pairs in both orders.",
+    "Then pick suits for each pair, then the fifth card."
+   ],
+   "steps": [
+    "Ranks for the pairs: \\(\\binom{13}{2} = 78\\) (unordered: which pair is “first” doesn’t matter).",
+    "Suits for each pair: \\(\\binom42^2 = 36\\).",
+    "Fifth card: one of the other 11 ranks, any of 4 suits: \\(11\\cdot4 = 44\\).",
+    "Product: \\(78\\cdot36\\cdot44\\)."
+   ],
+   "answer": "\\(123{,}552\\)",
+   "tool": "product rule (avoid overcounting)",
+   "minutes": 8
+  },
+  {
+   "id": "cou-7",
+   "topic": "counting",
+   "difficulty": "medium",
+   "title": "Pigeonhole on last digits",
+   "statement": "Show that among any 11 integers, two of them have a difference divisible by 10.",
+   "hints": [
+    "What are the pigeons, and what are the holes?",
+    "Two numbers with the same last digit differ by a multiple of 10."
+   ],
+   "steps": [
+    "Pigeons: the 11 integers. Holes: last digits \\(0,1,\\dots,9\\) (10 holes).",
+    "11 pigeons in 10 holes ⇒ two integers \\(a,b\\) share a last digit.",
+    "Then \\(a \\equiv b \\pmod{10}\\), so \\(10 \\mid a-b\\). ∎"
+   ],
+   "answer": "Proof (pigeonhole)",
+   "tool": "pigeonhole",
+   "minutes": 4
+  },
+  {
+   "id": "cou-8",
+   "topic": "counting",
+   "difficulty": "medium",
+   "title": "Seating with a pair together",
+   "statement": "8 people sit in a row. Two friends insist on sitting next to each other. How many seatings are possible?",
+   "hints": [
+    "Glue the two friends into one block.",
+    "Don’t forget the block can be in either internal order."
+   ],
+   "steps": [
+    "Treat the pair as one block: 7 units to arrange, \\(7!\\) ways.",
+    "The pair can sit in 2 internal orders.",
+    "\\(2\\cdot7! = 10{,}080\\)."
+   ],
+   "answer": "\\(10{,}080\\)",
+   "tool": "block trick",
+   "minutes": 4
+  },
+  {
+   "id": "pro-1",
+   "topic": "probability",
+   "difficulty": "easy",
+   "title": "Dice summing to 8",
+   "statement": "Roll two fair six-sided dice. What is the probability the sum is 8?",
+   "hints": [
+    "Use ordered pairs so outcomes are equally likely."
+   ],
+   "steps": [
+    "36 equally likely ordered pairs.",
+    "Sum 8: (2,6),(3,5),(4,4),(5,3),(6,2) — 5 outcomes."
+   ],
+   "answer": "\\(\\tfrac{5}{36}\\)",
+   "tool": "equally likely",
+   "minutes": 2
+  },
+  {
+   "id": "pro-2",
+   "topic": "probability",
+   "difficulty": "easy",
+   "title": "Two hearts in a row",
+   "statement": "Draw 2 cards without replacement from a standard deck. What is the probability both are hearts?",
+   "hints": [
+    "Chain rule: first card, then second given the first."
+   ],
+   "steps": [
+    "\\(P = \\tfrac{13}{52}\\cdot\\tfrac{12}{51}\\)."
+   ],
+   "answer": "\\(\\tfrac{1}{17} \\approx 0.0588\\)",
+   "tool": "chain rule",
+   "minutes": 2
+  },
+  {
+   "id": "pro-3",
+   "topic": "probability",
+   "difficulty": "medium",
+   "title": "Which machine made it?",
+   "statement": "Machine A makes 60% of a factory’s parts with a 2% defect rate; machine B makes the other 40% with a 5% defect rate. A part is defective. What’s the probability it came from B?",
+   "hints": [
+    "You know P(defective | machine). You want P(machine | defective).",
+    "Denominator: law of total probability."
+   ],
+   "steps": [
+    "LTP: \\(P(D) = 0.6(0.02) + 0.4(0.05) = 0.012 + 0.020 = 0.032\\).",
+    "Bayes: \\(P(B\\mid D) = \\dfrac{0.4(0.05)}{0.032} = \\dfrac{0.020}{0.032}\\)."
+   ],
+   "answer": "\\(\\tfrac58 = 0.625\\)",
+   "tool": "Bayes + LTP",
+   "minutes": 5
+  },
+  {
+   "id": "pro-4",
+   "topic": "probability",
+   "difficulty": "medium",
+   "title": "At least one six",
+   "statement": "Roll two fair dice. Given that at least one die shows a 6, what is the probability both do?",
+   "hints": [
+    "Restrict the sample space to outcomes with at least one 6.",
+    "How many ordered pairs have at least one 6?"
+   ],
+   "steps": [
+    "At least one 6: \\(36 - 25 = 11\\) outcomes.",
+    "Both 6: just (6,6).",
+    "\\(P = 1/11\\)."
+   ],
+   "answer": "\\(\\tfrac{1}{11}\\)",
+   "tool": "conditional probability",
+   "minutes": 3
+  },
+  {
+   "id": "pro-5",
+   "topic": "probability",
+   "difficulty": "medium",
+   "title": "Independent or not?",
+   "statement": "Roll one fair die. Let \\(A\\) = “even” and \\(B\\) = “at most 4.” Are \\(A\\) and \\(B\\) independent?",
+   "hints": [
+    "Check the product rule exactly."
+   ],
+   "steps": [
+    "\\(P(A) = \\tfrac12\\), \\(P(B) = \\tfrac46 = \\tfrac23\\).",
+    "\\(A\\cap B = \\{2,4\\}\\), so \\(P(A\\cap B) = \\tfrac13\\).",
+    "\\(P(A)P(B) = \\tfrac12\\cdot\\tfrac23 = \\tfrac13\\). Equal ⇒ independent."
+   ],
+   "answer": "Yes, independent",
+   "tool": "independence check",
+   "minutes": 3
+  },
+  {
+   "id": "pro-6",
+   "topic": "probability",
+   "difficulty": "medium",
+   "title": "Exactly two red",
+   "statement": "An urn has 4 red and 6 blue balls. Draw 3 without replacement. What is the probability exactly 2 are red?",
+   "hints": [
+    "Count unordered sets of 3."
+   ],
+   "steps": [
+    "Total: \\(\\binom{10}{3} = 120\\).",
+    "Favorable: \\(\\binom42\\binom61 = 6\\cdot6 = 36\\).",
+    "\\(36/120\\)."
+   ],
+   "answer": "\\(\\tfrac{3}{10}\\)",
+   "tool": "counting / hypergeometric",
+   "minutes": 4
+  },
+  {
+   "id": "pro-7",
+   "topic": "probability",
+   "difficulty": "hard",
+   "title": "The two-headed coin",
+   "statement": "A drawer has one fair coin and one two-headed coin. You pick one at random and flip it twice: heads both times. What is the probability you picked the two-headed coin?",
+   "hints": [
+    "Prior is 1/2 for each coin.",
+    "P(HH | fair) = 1/4, P(HH | two-headed) = 1."
+   ],
+   "steps": [
+    "LTP: \\(P(HH) = \\tfrac12\\cdot\\tfrac14 + \\tfrac12\\cdot1 = \\tfrac58\\).",
+    "Bayes: \\(P(\\text{2H}\\mid HH) = \\dfrac{1/2}{5/8}\\)."
+   ],
+   "answer": "\\(\\tfrac45\\)",
+   "tool": "Bayes",
+   "minutes": 5
+  },
+  {
+   "id": "pro-8",
+   "topic": "probability",
+   "difficulty": "medium",
+   "title": "Parallel then series",
+   "statement": "Three components work independently with probability 0.9 each and are wired in parallel. That block is in series with a fourth component that works with probability 0.95. What is the probability the system works?",
+   "hints": [
+    "Parallel works unless all fail.",
+    "Series needs both parts to work."
+   ],
+   "steps": [
+    "Parallel block: \\(1 - 0.1^3 = 0.999\\).",
+    "Series with the fourth: \\(0.999 \\times 0.95\\)."
+   ],
+   "answer": "\\(0.94905\\)",
+   "tool": "independence: series/parallel",
+   "minutes": 4
+  },
+  {
+   "id": "exp-1",
+   "topic": "expectation",
+   "difficulty": "easy",
+   "title": "Variance of a 4-sided die",
+   "statement": "\\(X\\) is uniform on \\(\\{1,2,3,4\\}\\). Find \\(E[X]\\), \\(E[X^2]\\) and \\(\\mathrm{Var}(X)\\).",
+   "hints": [
+    "LOTUS for \\(E[X^2]\\).",
+    "\\(\\mathrm{Var} = E[X^2]-E[X]^2\\)."
+   ],
+   "steps": [
+    "\\(E[X] = (1+2+3+4)/4 = 2.5\\).",
+    "\\(E[X^2] = (1+4+9+16)/4 = 7.5\\).",
+    "\\(\\mathrm{Var}(X) = 7.5 - 6.25\\)."
+   ],
+   "answer": "\\(2.5,\\ 7.5,\\ 1.25\\)",
+   "tool": "LOTUS",
+   "minutes": 3
+  },
+  {
+   "id": "exp-2",
+   "topic": "expectation",
+   "difficulty": "easy",
+   "title": "Linear transformations",
+   "statement": "\\(E[X] = 4\\) and \\(\\mathrm{Var}(X) = 2\\). Find \\(E[3X-2]\\) and \\(\\mathrm{Var}(3X-2)\\).",
+   "hints": [
+    "Shifts don’t change variance; scaling squares."
+   ],
+   "steps": [
+    "\\(E[3X-2] = 3\\cdot4 - 2 = 10\\).",
+    "\\(\\mathrm{Var}(3X-2) = 3^2\\cdot2 = 18\\)."
+   ],
+   "answer": "\\(10\\) and \\(18\\)",
+   "tool": "linearity",
+   "minutes": 2
+  },
+  {
+   "id": "exp-3",
+   "topic": "expectation",
+   "difficulty": "medium",
+   "title": "Distinct faces in 10 rolls",
+   "statement": "Roll a fair die 10 times. What is the expected number of distinct faces that appear?",
+   "hints": [
+    "One indicator per face.",
+    "P(face \\(j\\) appears) = 1 − P(it never appears)."
+   ],
+   "steps": [
+    "Let \\(X_j = 1\\) if face \\(j\\) appears at least once; \\(X = \\sum_{j=1}^6 X_j\\).",
+    "\\(P(X_j = 1) = 1 - (5/6)^{10}\\).",
+    "Linearity: \\(E[X] = 6\\left(1-(5/6)^{10}\\right)\\)."
+   ],
+   "answer": "\\(6\\left(1-(5/6)^{10}\\right) \\approx 5.03\\)",
+   "tool": "indicators + linearity",
+   "minutes": 5
+  },
+  {
+   "id": "exp-4",
+   "topic": "expectation",
+   "difficulty": "medium",
+   "title": "Bins with exactly one ball",
+   "statement": "Throw 20 balls independently and uniformly into 10 bins. What is the expected number of bins with exactly one ball?",
+   "hints": [
+    "Indicator per bin.",
+    "Exactly one ball in bin \\(i\\) is a binomial probability."
+   ],
+   "steps": [
+    "Balls in bin \\(i\\) ~ Bin(20, 1/10).",
+    "\\(P(\\text{exactly } 1) = 20\\cdot\\tfrac1{10}\\cdot(0.9)^{19}\\).",
+    "Times 10 bins: \\(20\\cdot0.9^{19}\\)."
+   ],
+   "answer": "\\(20(0.9)^{19} \\approx 2.70\\)",
+   "tool": "indicators + binomial",
+   "minutes": 6
+  },
+  {
+   "id": "exp-5",
+   "topic": "expectation",
+   "difficulty": "medium",
+   "title": "Descents in a permutation",
+   "statement": "Shuffle the numbers \\(1,\\dots,n\\) uniformly. A descent is a position \\(i\\) (\\(1\\le i&lt;n\\)) where the number in spot \\(i\\) is bigger than the one in spot \\(i+1\\). Expected number of descents?",
+   "hints": [
+    "Indicator for each adjacent pair of positions.",
+    "By symmetry, which of two adjacent numbers is bigger?"
+   ],
+   "steps": [
+    "\\(X_i = 1\\) if spot \\(i\\) holds a bigger number than spot \\(i+1\\).",
+    "By symmetry \\(P(X_i = 1) = \\tfrac12\\).",
+    "\\(E[X] = (n-1)\\cdot\\tfrac12\\)."
+   ],
+   "answer": "\\(\\dfrac{n-1}{2}\\)",
+   "tool": "indicators + symmetry",
+   "minutes": 4
+  },
+  {
+   "id": "exp-6",
+   "topic": "expectation",
+   "difficulty": "hard",
+   "title": "Uncorrelated but dependent",
+   "statement": "\\(X\\) is uniform on \\(\\{-1,0,1\\}\\) and \\(Y = X^2\\). Show \\(\\mathrm{Cov}(X,Y) = 0\\) but \\(X\\) and \\(Y\\) are not independent.",
+   "hints": [
+    "Compute \\(E[XY] = E[X^3]\\).",
+    "For dependence, find one pair of values where the joint probability isn’t the product."
+   ],
+   "steps": [
+    "\\(E[X] = 0\\), \\(E[XY] = E[X^3] = 0\\), so \\(\\mathrm{Cov} = 0 - 0\\cdot E[Y] = 0\\).",
+    "\\(P(X=0, Y=1) = 0\\), but \\(P(X=0)P(Y=1) = \\tfrac13\\cdot\\tfrac23 \\ne 0\\). Dependent."
+   ],
+   "answer": "Cov = 0, yet dependent",
+   "tool": "covariance vs independence",
+   "minutes": 5
+  },
+  {
+   "id": "dis-1",
+   "topic": "discrete",
+   "difficulty": "easy",
+   "title": "Spam in a batch",
+   "statement": "15% of emails are spam, independently. In a batch of 20 emails, what is the probability exactly 3 are spam?",
+   "hints": [
+    "Fixed number of independent trials, same p."
+   ],
+   "steps": [
+    "\\(X \\sim \\text{Bin}(20, 0.15)\\).",
+    "\\(P(X=3) = \\binom{20}{3}(0.15)^3(0.85)^{17}\\)."
+   ],
+   "answer": "\\(\\binom{20}{3}(0.15)^3(0.85)^{17} \\approx 0.243\\)",
+   "tool": "binomial",
+   "minutes": 3
+  },
+  {
+   "id": "dis-2",
+   "topic": "discrete",
+   "difficulty": "easy",
+   "title": "First six on the fourth roll",
+   "statement": "Roll a fair die until the first 6. What is the probability that takes exactly 4 rolls? What is the expected number of rolls?",
+   "hints": [
+    "Waiting for one success: geometric."
+   ],
+   "steps": [
+    "\\(X\\sim\\text{Geo}(1/6)\\): \\(P(X=4) = (5/6)^3(1/6) = 125/1296\\).",
+    "\\(E[X] = 1/p = 6\\)."
+   ],
+   "answer": "\\(\\tfrac{125}{1296}\\approx0.0965\\); \\(E=6\\)",
+   "tool": "geometric",
+   "minutes": 3
+  },
+  {
+   "id": "dis-3",
+   "topic": "discrete",
+   "difficulty": "medium",
+   "title": "Calls in half an hour",
+   "statement": "Calls arrive at a help desk at 4 per hour on average, as a Poisson process. What is the probability of at least 2 calls in the next 30 minutes?",
+   "hints": [
+    "Scale the rate to the window: λ for 30 minutes.",
+    "At least 2 = 1 − P(0) − P(1)."
+   ],
+   "steps": [
+    "Window is half an hour, so \\(\\lambda = 4\\cdot\\tfrac12 = 2\\).",
+    "\\(P(X\\ge2) = 1 - e^{-2} - 2e^{-2} = 1-3e^{-2}\\)."
+   ],
+   "answer": "\\(1-3e^{-2}\\approx0.594\\)",
+   "tool": "Poisson",
+   "minutes": 4
+  },
+  {
+   "id": "dis-4",
+   "topic": "discrete",
+   "difficulty": "medium",
+   "title": "Waiting for three sixes",
+   "statement": "Roll a fair die until you have seen three 6s. Find the expected number of rolls and the variance.",
+   "hints": [
+    "Waiting for the r-th success.",
+    "NegBin is a sum of r independent geometrics."
+   ],
+   "steps": [
+    "\\(X\\sim\\text{NegBin}(3, 1/6)\\).",
+    "\\(E[X] = r/p = 18\\).",
+    "\\(\\mathrm{Var}(X) = r(1-p)/p^2 = 3\\cdot\\tfrac56\\cdot36 = 90\\)."
+   ],
+   "answer": "\\(E=18,\\ \\mathrm{Var}=90\\)",
+   "tool": "negative binomial",
+   "minutes": 4
+  },
+  {
+   "id": "dis-5",
+   "topic": "discrete",
+   "difficulty": "medium",
+   "title": "Quality control",
+   "statement": "A lot of 50 chips contains 5 defective ones. An inspector samples 4 chips without replacement. What is the probability none are defective?",
+   "hints": [
+    "Without replacement: hypergeometric."
+   ],
+   "steps": [
+    "\\(P = \\dfrac{\\binom{5}{0}\\binom{45}{4}}{\\binom{50}{4}}\\)."
+   ],
+   "answer": "\\(\\binom{45}{4}/\\binom{50}{4} \\approx 0.647\\)",
+   "tool": "hypergeometric",
+   "minutes": 4
+  },
+  {
+   "id": "dis-6",
+   "topic": "discrete",
+   "difficulty": "hard",
+   "title": "Shared birthday today",
+   "statement": "500 people are at a stadium. Each has birthday today with probability 1/365, independently. Approximate the probability at least 2 of them have a birthday today.",
+   "hints": [
+    "Large n, small p: Poisson approximation with λ = np.",
+    "At least 2 = 1 − P(0) − P(1)."
+   ],
+   "steps": [
+    "\\(X\\sim\\text{Bin}(500, 1/365) \\approx \\text{Poi}(\\lambda)\\), \\(\\lambda = 500/365 \\approx 1.370\\).",
+    "\\(P(X\\ge2) \\approx 1 - e^{-\\lambda}(1+\\lambda)\\)."
+   ],
+   "answer": "\\(\\approx 0.398\\)",
+   "tool": "Poisson approximation",
+   "minutes": 5
+  },
+  {
+   "id": "dis-7",
+   "topic": "discrete",
+   "difficulty": "easy",
+   "title": "Memoryless retries",
+   "statement": "Each login attempt succeeds with probability 0.2, independently. You have already failed 5 times. What is the probability you need more than 3 additional attempts?",
+   "hints": [
+    "The geometric is memoryless.",
+    "\\(P(X > k) = (1-p)^k\\)."
+   ],
+   "steps": [
+    "Memorylessness: past failures don’t matter.",
+    "\\(P(\\text{more than 3 more}) = 0.8^3\\)."
+   ],
+   "answer": "\\(0.512\\)",
+   "tool": "memorylessness",
+   "minutes": 2
+  },
+  {
+   "id": "con-1",
+   "topic": "continuous",
+   "difficulty": "easy",
+   "title": "Normalize a density",
+   "statement": "\\(X\\) has density \\(f(x) = cx^2\\) on \\([0,2]\\) and 0 elsewhere. Find \\(c\\) and \\(P(X>1)\\).",
+   "hints": [
+    "Total area is 1."
+   ],
+   "steps": [
+    "\\(\\int_0^2 cx^2\\,dx = \\tfrac{8c}{3} = 1 \\Rightarrow c = \\tfrac38\\).",
+    "\\(P(X>1) = \\int_1^2 \\tfrac38x^2\\,dx = \\tfrac18(8-1) = \\tfrac78\\)."
+   ],
+   "answer": "\\(c=\\tfrac38,\\ P(X>1)=\\tfrac78\\)",
+   "tool": "density basics",
+   "minutes": 4
+  },
+  {
+   "id": "con-2",
+   "topic": "continuous",
+   "difficulty": "medium",
+   "title": "Mean and variance from a density",
+   "statement": "For the density \\(f(x) = \\tfrac38x^2\\) on \\([0,2]\\), find \\(E[X]\\) and \\(\\mathrm{Var}(X)\\).",
+   "hints": [
+    "\\(E[X^k] = \\int x^k f(x)\\,dx\\)."
+   ],
+   "steps": [
+    "\\(E[X] = \\tfrac38\\int_0^2 x^3dx = \\tfrac38\\cdot4 = 1.5\\).",
+    "\\(E[X^2] = \\tfrac38\\int_0^2x^4dx = \\tfrac38\\cdot\\tfrac{32}{5} = 2.4\\).",
+    "\\(\\mathrm{Var} = 2.4 - 2.25 = 0.15\\)."
+   ],
+   "answer": "\\(1.5\\) and \\(0.15\\)",
+   "tool": "continuous expectation",
+   "minutes": 5
+  },
+  {
+   "id": "con-3",
+   "topic": "continuous",
+   "difficulty": "easy",
+   "title": "Waiting for the bus",
+   "statement": "Your wait for a bus is uniform on \\([0, 20]\\) minutes. What is the probability you wait between 5 and 12 minutes? What is the expected wait?",
+   "hints": [
+    "Uniform: probability = length fraction."
+   ],
+   "steps": [
+    "\\(P = (12-5)/20 = 7/20\\).",
+    "\\(E = (0+20)/2 = 10\\)."
+   ],
+   "answer": "\\(0.35\\); \\(10\\) minutes",
+   "tool": "uniform",
+   "minutes": 2
+  },
+  {
+   "id": "con-4",
+   "topic": "continuous",
+   "difficulty": "medium",
+   "title": "Lightbulb lifetime",
+   "statement": "A bulb’s life is exponential with mean 800 hours. (a) P(lasts more than 1000 hours)? (b) It has already lasted 600 hours. P(it lasts at least 400 more)?",
+   "hints": [
+    "Mean 800 ⇒ λ = 1/800.",
+    "(b) is memorylessness."
+   ],
+   "steps": [
+    "(a) \\(P(X>1000) = e^{-1000/800} = e^{-1.25}\\).",
+    "(b) Memoryless: \\(P(X>1000\\mid X>600) = P(X>400) = e^{-0.5}\\)."
+   ],
+   "answer": "(a) \\(\\approx0.287\\) (b) \\(\\approx0.607\\)",
+   "tool": "exponential",
+   "minutes": 4
+  },
+  {
+   "id": "con-5",
+   "topic": "continuous",
+   "difficulty": "medium",
+   "title": "Three servers race",
+   "statement": "Three independent servers finish in Exp(1), Exp(2), Exp(3) time. What is the probability server 1 finishes first? What is the expected time until the first finish?",
+   "hints": [
+    "The min of independent exponentials is exponential with the summed rate.",
+    "The winner is chosen in proportion to its rate."
+   ],
+   "steps": [
+    "First finish \\(\\sim\\text{Exp}(1+2+3) = \\text{Exp}(6)\\), so expected time \\(1/6\\).",
+    "\\(P(\\text{server 1 first}) = \\tfrac{1}{1+2+3} = \\tfrac16\\)."
+   ],
+   "answer": "\\(\\tfrac16\\) and \\(\\tfrac16\\)",
+   "tool": "racing exponentials",
+   "minutes": 4
+  },
+  {
+   "id": "con-6",
+   "topic": "continuous",
+   "difficulty": "easy",
+   "title": "Tall enough",
+   "statement": "Heights are \\(N(170, 49)\\) cm. What fraction of people are taller than 180 cm?",
+   "hints": [
+    "σ = 7, not 49."
+   ],
+   "steps": [
+    "\\(z = (180-170)/7 \\approx 1.43\\).",
+    "\\(1 - \\Phi(1.43) = 1 - 0.9236\\)."
+   ],
+   "answer": "\\(\\approx 0.076\\)",
+   "tool": "standardizing",
+   "minutes": 3
+  },
+  {
+   "id": "con-7",
+   "topic": "continuous",
+   "difficulty": "medium",
+   "title": "The 95th percentile",
+   "statement": "\\(X\\sim N(50, 25)\\). Find \\(c\\) such that \\(P(X &lt; c) = 0.95\\).",
+   "hints": [
+    "Reverse lookup: which z has Φ(z) = 0.95?"
+   ],
+   "steps": [
+    "\\(\\Phi(z) = 0.95 \\Rightarrow z \\approx 1.645\\).",
+    "\\(c = 50 + 5(1.645)\\)."
+   ],
+   "answer": "\\(c \\approx 58.2\\)",
+   "tool": "reverse z lookup",
+   "minutes": 3
+  },
+  {
+   "id": "con-8",
+   "topic": "continuous",
+   "difficulty": "hard",
+   "title": "Square of a uniform",
+   "statement": "\\(X\\sim\\text{Unif}(0,1)\\) and \\(Y = X^2\\). Find the CDF and density of \\(Y\\).",
+   "hints": [
+    "Start from the CDF: \\(P(Y\\le y) = P(X^2 \\le y)\\).",
+    "Differentiate to get the density."
+   ],
+   "steps": [
+    "For \\(0\\le y\\le1\\): \\(F_Y(y) = P(X\\le\\sqrt y) = \\sqrt y\\).",
+    "\\(f_Y(y) = \\dfrac{1}{2\\sqrt y}\\) on \\((0,1]\\)."
+   ],
+   "answer": "\\(F_Y(y)=\\sqrt y,\\ f_Y(y)=\\tfrac{1}{2\\sqrt y}\\)",
+   "tool": "CDF method",
+   "minutes": 5
+  },
+  {
+   "id": "clt-1",
+   "topic": "clt",
+   "difficulty": "medium",
+   "title": "100 die rolls",
+   "statement": "Roll a fair die 100 times. Approximate the probability the total is at least 370.",
+   "hints": [
+    "One roll: μ = 3.5, σ² = 35/12.",
+    "The total is integer-valued: continuity correction."
+   ],
+   "steps": [
+    "Sum: mean \\(350\\), variance \\(100\\cdot\\tfrac{35}{12}\\approx291.7\\), SD \\(\\approx17.08\\).",
+    "\\(P(S\\ge370)\\approx P(Y\\ge369.5)\\), \\(z = 19.5/17.08 \\approx 1.14\\).",
+    "\\(1-\\Phi(1.14) = 1 - 0.8729\\)."
+   ],
+   "answer": "\\(\\approx 0.127\\)",
+   "tool": "CLT + continuity correction",
+   "minutes": 6
+  },
+  {
+   "id": "clt-2",
+   "topic": "clt",
+   "difficulty": "easy",
+   "title": "400 coin flips",
+   "statement": "Flip a fair coin 400 times. Approximate the probability of between 190 and 210 heads, inclusive.",
+   "hints": [
+    "μ = np, σ² = np(1−p).",
+    "Widen both ends by ½."
+   ],
+   "steps": [
+    "\\(\\mu = 200,\\ \\sigma = \\sqrt{100} = 10\\).",
+    "\\(P(189.5\\le Y\\le210.5)\\): \\(z = \\pm1.05\\).",
+    "\\(2\\Phi(1.05) - 1 = 2(0.8531) - 1\\)."
+   ],
+   "answer": "\\(\\approx 0.706\\)",
+   "tool": "CLT + continuity correction",
+   "minutes": 5
+  },
+  {
+   "id": "clt-3",
+   "topic": "clt",
+   "difficulty": "medium",
+   "title": "Service times",
+   "statement": "36 customers’ service times are independent Exp with mean 5 minutes. Approximate the probability the total is under 160 minutes.",
+   "hints": [
+    "Exp with mean 5 has variance 25.",
+    "Continuous pieces: no continuity correction."
+   ],
+   "steps": [
+    "Sum: mean \\(36\\cdot5 = 180\\), variance \\(36\\cdot25 = 900\\), SD 30.",
+    "\\(z = (160-180)/30 \\approx -0.67\\).",
+    "\\(\\Phi(-0.67) = 1 - 0.7486\\)."
+   ],
+   "answer": "\\(\\approx 0.251\\)",
+   "tool": "CLT",
+   "minutes": 5
+  },
+  {
+   "id": "clt-4",
+   "topic": "clt",
+   "difficulty": "hard",
+   "title": "How many rolls for accuracy?",
+   "statement": "How many die rolls \\(n\\) are needed so that the average is within 0.1 of 3.5 with probability at least 0.95 (by the CLT)?",
+   "hints": [
+    "\\(\\bar X \\approx N(3.5,\\ \\sigma^2/n)\\) with \\(\\sigma^2 = 35/12\\).",
+    "Two-sided 95% ⇒ z = 1.96."
+   ],
+   "steps": [
+    "Need \\(\\dfrac{0.1\\sqrt n}{\\sigma}\\ge1.96\\).",
+    "\\(n \\ge \\dfrac{1.96^2\\cdot(35/12)}{0.01}\\approx1120.5\\).",
+    "Round up."
+   ],
+   "answer": "\\(n = 1121\\)",
+   "tool": "CLT sample size",
+   "minutes": 6
+  },
+  {
+   "id": "clt-5",
+   "topic": "clt",
+   "difficulty": "easy",
+   "title": "An average above 11",
+   "statement": "64 independent measurements each have mean 10 and variance 16. Approximate the probability their average exceeds 11.",
+   "hints": [
+    "The average has variance σ²/n."
+   ],
+   "steps": [
+    "\\(\\bar X\\approx N(10, 16/64)\\), SD \\(= 0.5\\).",
+    "\\(z = (11-10)/0.5 = 2\\), so \\(1-\\Phi(2)\\)."
+   ],
+   "answer": "\\(\\approx 0.0228\\)",
+   "tool": "CLT for the average",
+   "minutes": 3
+  },
+  {
+   "id": "joi-1",
+   "topic": "joint",
+   "difficulty": "easy",
+   "title": "A 2×2 joint table",
+   "statement": "\\(p(0,0)=0.2,\\ p(0,1)=0.1,\\ p(1,0)=0.3,\\ p(1,1)=0.4\\). Find the marginals of \\(X\\) and \\(Y\\), decide if they’re independent, and find \\(\\mathrm{Cov}(X,Y)\\).",
+   "hints": [
+    "Marginals: sum rows / columns.",
+    "Independence: every cell = product of its marginals."
+   ],
+   "steps": [
+    "\\(p_X(0)=0.3,\\ p_X(1)=0.7\\); \\(p_Y(0)=0.5,\\ p_Y(1)=0.5\\).",
+    "\\(p(0,0)=0.2 \\ne 0.3\\cdot0.5\\): dependent.",
+    "\\(E[XY] = 0.4\\), \\(E[X]E[Y] = 0.7\\cdot0.5 = 0.35\\), so Cov \\(= 0.05\\)."
+   ],
+   "answer": "Dependent; Cov = 0.05",
+   "tool": "joint PMF",
+   "minutes": 4
+  },
+  {
+   "id": "joi-2",
+   "topic": "joint",
+   "difficulty": "medium",
+   "title": "Below the diagonal",
+   "statement": "\\((X,Y)\\) has joint density \\(f(x,y) = x+y\\) on the unit square. Verify it integrates to 1, find \\(f_X(x)\\), and find \\(P(X+Y\\le1)\\).",
+   "hints": [
+    "Marginal: integrate out \\(y\\).",
+    "For the region, inner limits \\(0\\le y\\le 1-x\\)."
+   ],
+   "steps": [
+    "\\(\\int_0^1\\!\\int_0^1 (x+y)\\,dy\\,dx = \\int_0^1 (x+\\tfrac12)dx = 1\\). ✓",
+    "\\(f_X(x) = x + \\tfrac12\\) on \\([0,1]\\).",
+    "\\(\\int_0^1\\!\\int_0^{1-x}(x+y)\\,dy\\,dx = \\int_0^1 \\tfrac{1-x^2}{2}dx = \\tfrac13\\)."
+   ],
+   "answer": "\\(f_X = x+\\tfrac12\\); \\(P = \\tfrac13\\)",
+   "tool": "double integral",
+   "minutes": 7
+  },
+  {
+   "id": "joi-3",
+   "topic": "joint",
+   "difficulty": "medium",
+   "title": "Y more than twice X",
+   "statement": "\\(X, Y\\) are independent Unif(0,1). Find \\(P(Y > 2X)\\).",
+   "hints": [
+    "Joint density is 1 on the square, so probability = area.",
+    "Sketch the region above the line y = 2x."
+   ],
+   "steps": [
+    "For fixed \\(x\\in[0,\\tfrac12]\\), \\(y\\) runs from \\(2x\\) to 1; for \\(x>\\tfrac12\\) it’s empty.",
+    "\\(\\int_0^{1/2}(1-2x)\\,dx = \\tfrac12 - \\tfrac14\\)."
+   ],
+   "answer": "\\(\\tfrac14\\)",
+   "tool": "joint uniform region",
+   "minutes": 4
+  },
+  {
+   "id": "joi-4",
+   "topic": "joint",
+   "difficulty": "easy",
+   "title": "Roll, then flip",
+   "statement": "Roll a fair die to get \\(N\\), then flip \\(N\\) fair coins. What is the expected number of heads?",
+   "hints": [
+    "Condition on N (law of total expectation)."
+   ],
+   "steps": [
+    "\\(E[H\\mid N=n] = n/2\\).",
+    "\\(E[H] = E[N]/2 = 3.5/2\\)."
+   ],
+   "answer": "\\(1.75\\)",
+   "tool": "law of total expectation",
+   "minutes": 3
+  },
+  {
+   "id": "joi-5",
+   "topic": "joint",
+   "difficulty": "hard",
+   "title": "Two heads in a row",
+   "statement": "Flip a fair coin until you get two heads in a row. What is the expected number of flips?",
+   "hints": [
+    "Track states: “no progress” and “just saw one H.”",
+    "Write an equation for each state’s expected remaining flips."
+   ],
+   "steps": [
+    "Let \\(a\\) = expected flips from scratch, \\(b\\) = from “last flip was H.”",
+    "\\(a = 1 + \\tfrac12 b + \\tfrac12 a\\) and \\(b = 1 + \\tfrac12\\cdot0 + \\tfrac12 a\\).",
+    "From the first: \\(a = 2 + b\\). Substitute: \\(b = 1 + \\tfrac12(2+b) \\Rightarrow b = 4\\), \\(a = 6\\)."
+   ],
+   "answer": "\\(6\\)",
+   "tool": "recursive expectation",
+   "minutes": 7
+  },
+  {
+   "id": "joi-6",
+   "topic": "joint",
+   "difficulty": "medium",
+   "title": "A uniform inside a uniform",
+   "statement": "\\(X\\sim\\text{Unif}(0,1)\\), and given \\(X=x\\), \\(Y\\sim\\text{Unif}(0,x)\\). Find \\(f_{X,Y}\\) and \\(E[Y]\\).",
+   "hints": [
+    "Joint = marginal × conditional.",
+    "E[Y | X = x] is a midpoint."
+   ],
+   "steps": [
+    "\\(f_{X,Y}(x,y) = 1\\cdot\\tfrac1x = \\tfrac1x\\) for \\(0&lt;y&lt;x&lt;1\\).",
+    "\\(E[Y\\mid X=x] = x/2\\), so \\(E[Y] = E[X]/2 = \\tfrac14\\)."
+   ],
+   "answer": "\\(f=\\tfrac1x\\) on \\(0&lt;y&lt;x&lt;1\\); \\(E[Y]=\\tfrac14\\)",
+   "tool": "conditional density + LTE",
+   "minutes": 5
+  },
+  {
+   "id": "bou-1",
+   "topic": "bounds",
+   "difficulty": "easy",
+   "title": "Class sizes",
+   "statement": "The average class size at a school is 30. Bound the fraction of classes with at least 90 students.",
+   "hints": [
+    "Only the mean is known, and sizes are ≥ 0."
+   ],
+   "steps": [
+    "Markov: \\(P(X\\ge90)\\le\\tfrac{30}{90}\\)."
+   ],
+   "answer": "\\(\\le \\tfrac13\\)",
+   "tool": "Markov",
+   "minutes": 2
+  },
+  {
+   "id": "bou-2",
+   "topic": "bounds",
+   "difficulty": "medium",
+   "title": "Chebyshev both ways",
+   "statement": "\\(X\\) has mean 50 and variance 25. Bound \\(P(|X-50|\\ge15)\\), and give a lower bound on \\(P(40&lt;X&lt;60)\\).",
+   "hints": [
+    "Chebyshev: Var / t².",
+    "The second is the complement of a deviation of at least 10."
+   ],
+   "steps": [
+    "\\(P(|X-50|\\ge15)\\le\\tfrac{25}{225} = \\tfrac19\\).",
+    "\\(P(|X-50|\\ge10)\\le\\tfrac{25}{100}\\), so \\(P(40&lt;X&lt;60)\\ge\\tfrac34\\)."
+   ],
+   "answer": "\\(\\le\\tfrac19\\); \\(\\ge\\tfrac34\\)",
+   "tool": "Chebyshev",
+   "minutes": 4
+  },
+  {
+   "id": "bou-3",
+   "topic": "bounds",
+   "difficulty": "medium",
+   "title": "Chernoff for 1000 flips",
+   "statement": "Flip a fair coin 1000 times. Use the Chernoff bound \\(P(X\\ge(1+\\delta)\\mu)\\le e^{-\\delta^2\\mu/3}\\) to bound the probability of at least 600 heads.",
+   "hints": [
+    "μ = 500. Solve 600 = (1+δ)500."
+   ],
+   "steps": [
+    "\\(\\delta = 600/500 - 1 = 0.2\\).",
+    "\\(e^{-0.2^2\\cdot500/3} = e^{-20/3}\\)."
+   ],
+   "answer": "\\(\\le e^{-20/3}\\approx0.0013\\)",
+   "tool": "Chernoff",
+   "minutes": 4
+  },
+  {
+   "id": "bou-4",
+   "topic": "bounds",
+   "difficulty": "easy",
+   "title": "Union bound on servers",
+   "statement": "50 servers each fail on a given day with probability 0.002. Bound the probability at least one fails, without assuming independence. If they are independent, what is the exact value?",
+   "hints": [
+    "Union bound needs no independence."
+   ],
+   "steps": [
+    "Union bound: \\(\\le 50\\cdot0.002 = 0.1\\).",
+    "Independent: \\(1 - 0.998^{50}\\approx0.0953\\)."
+   ],
+   "answer": "\\(\\le0.1\\); exact \\(\\approx0.095\\)",
+   "tool": "union bound",
+   "minutes": 3
+  },
+  {
+   "id": "bou-5",
+   "topic": "bounds",
+   "difficulty": "hard",
+   "title": "Three bounds, one tail",
+   "statement": "\\(X\\sim\\text{Bin}(100, 0.5)\\). Bound \\(P(X\\ge75)\\) with Markov, Chebyshev and Chernoff (\\(e^{-\\delta^2\\mu/3}\\)). Which is tightest?",
+   "hints": [
+    "μ = 50, Var = 25.",
+    "Chebyshev: bound the one-sided event by the two-sided one."
+   ],
+   "steps": [
+    "Markov: \\(50/75 \\approx 0.667\\).",
+    "Chebyshev: \\(P(|X-50|\\ge25)\\le 25/625 = 0.04\\).",
+    "Chernoff: \\(\\delta = 0.5\\), \\(e^{-0.25\\cdot50/3}\\approx0.0155\\). Chernoff is tightest."
+   ],
+   "answer": "\\(0.667,\\ 0.04,\\ 0.0155\\)",
+   "tool": "comparing bounds",
+   "minutes": 6
+  },
+  {
+   "id": "mle-1",
+   "topic": "mle",
+   "difficulty": "easy",
+   "title": "Bernoulli MLE",
+   "statement": "In 10 independent trials you see 7 successes. Find the MLE of the success probability \\(p\\).",
+   "hints": [
+    "\\(\\ln L = 7\\ln p + 3\\ln(1-p)\\).",
+    "Chain rule on \\(\\ln(1-p)\\) gives a minus sign."
+   ],
+   "steps": [
+    "\\(\\tfrac{d}{dp}\\ln L = \\tfrac7p - \\tfrac3{1-p} = 0\\).",
+    "\\(7(1-p) = 3p \\Rightarrow p = 0.7\\)."
+   ],
+   "answer": "\\(\\hat p = 0.7\\)",
+   "tool": "MLE recipe",
+   "minutes": 3
+  },
+  {
+   "id": "mle-2",
+   "topic": "mle",
+   "difficulty": "medium",
+   "title": "Geometric MLE",
+   "statement": "Four independent Geo(\\(p\\)) samples (trials until first success) are 3, 1, 4, 2. Find the MLE of \\(p\\).",
+   "hints": [
+    "\\(P(x;p) = (1-p)^{x-1}p\\).",
+    "Terms without i become n×; keep \\(\\sum x_i\\)."
+   ],
+   "steps": [
+    "\\(\\ln L = n\\ln p + \\left(\\sum x_i - n\\right)\\ln(1-p)\\).",
+    "Derivative: \\(\\tfrac np - \\tfrac{\\sum x_i - n}{1-p} = 0 \\Rightarrow \\hat p = n/\\sum x_i\\).",
+    "\\(\\hat p = 4/10\\)."
+   ],
+   "answer": "\\(\\hat p = 0.4\\)",
+   "tool": "MLE recipe",
+   "minutes": 5
+  },
+  {
+   "id": "mle-3",
+   "topic": "mle",
+   "difficulty": "medium",
+   "title": "Exponential MLE",
+   "statement": "Waiting times 2.0, 0.5, 1.5, 4.0 come from Exp(\\(\\lambda\\)). Find the MLE of \\(\\lambda\\).",
+   "hints": [
+    "\\(L = \\lambda^n e^{-\\lambda\\sum x_i}\\)."
+   ],
+   "steps": [
+    "\\(\\ln L = n\\ln\\lambda - \\lambda\\sum x_i\\).",
+    "\\(\\tfrac n\\lambda - \\sum x_i = 0 \\Rightarrow \\hat\\lambda = n/\\sum x_i = 4/8\\)."
+   ],
+   "answer": "\\(\\hat\\lambda = 0.5\\)",
+   "tool": "MLE recipe",
+   "minutes": 4
+  },
+  {
+   "id": "mle-4",
+   "topic": "mle",
+   "difficulty": "hard",
+   "title": "A power-law density",
+   "statement": "\\(X_1,\\dots,X_n\\) are i.i.d. with density \\(f(x;\\theta) = \\theta x^{\\theta-1}\\) on \\((0,1)\\), \\(\\theta>0\\). Find the MLE of \\(\\theta\\).",
+   "hints": [
+    "\\(\\ln f = \\ln\\theta + (\\theta-1)\\ln x\\).",
+    "\\(\\sum \\ln x_i\\) is a constant when differentiating."
+   ],
+   "steps": [
+    "\\(\\ln L = n\\ln\\theta + (\\theta-1)\\sum\\ln x_i\\).",
+    "\\(\\tfrac n\\theta + \\sum\\ln x_i = 0\\).",
+    "\\(\\hat\\theta = -n/\\sum\\ln x_i\\) (positive, since each \\(\\ln x_i&lt;0\\))."
+   ],
+   "answer": "\\(\\hat\\theta = -\\dfrac{n}{\\sum_i \\ln x_i}\\)",
+   "tool": "MLE recipe",
+   "minutes": 6
+  },
+  {
+   "id": "mle-5",
+   "topic": "mle",
+   "difficulty": "hard",
+   "title": "Uniform(0, θ)",
+   "statement": "Samples 2.3, 4.1, 0.7 come from Unif(0, \\(\\theta\\)). Find the MLE of \\(\\theta\\). Is it unbiased?",
+   "hints": [
+    "Write L(θ). For which θ is it zero?",
+    "No derivative here: L is decreasing where it’s positive."
+   ],
+   "steps": [
+    "\\(L(\\theta) = \\theta^{-3}\\) if \\(\\theta\\ge\\max x_i\\), else 0.",
+    "Decreasing in θ, so the max is at the smallest allowed θ: \\(\\hat\\theta = \\max x_i = 4.1\\).",
+    "\\(E[\\max] = \\tfrac{n}{n+1}\\theta &lt; \\theta\\): biased low."
+   ],
+   "answer": "\\(\\hat\\theta = 4.1\\); biased",
+   "tool": "MLE at a boundary",
+   "minutes": 5
+  },
+  {
+   "id": "mle-6",
+   "topic": "mle",
+   "difficulty": "easy",
+   "title": "Poisson MLE",
+   "statement": "Daily counts 0, 2, 1, 3, 4 come from Poi(\\(\\lambda\\)). Find the MLE of \\(\\lambda\\).",
+   "hints": [
+    "The Poisson MLE is the sample mean."
+   ],
+   "steps": [
+    "\\(\\ln L = -n\\lambda + \\left(\\sum x_i\\right)\\ln\\lambda - \\sum\\ln x_i!\\).",
+    "\\(-n + \\sum x_i/\\lambda = 0 \\Rightarrow \\hat\\lambda = \\bar x = 10/5\\)."
+   ],
+   "answer": "\\(\\hat\\lambda = 2\\)",
+   "tool": "MLE recipe",
+   "minutes": 3
+  },
+  {
+   "id": "mle-7",
+   "topic": "mle",
+   "difficulty": "medium",
+   "title": "Normal variance, known mean",
+   "statement": "\\(X_1,\\dots,X_n\\sim N(0,\\sigma^2)\\) with the mean known to be 0. Find the MLE of \\(\\sigma^2\\).",
+   "hints": [
+    "Treat \\(v=\\sigma^2\\) as the variable.",
+    "\\(\\tfrac{d}{dv}\\tfrac1v = -\\tfrac1{v^2}\\)."
+   ],
+   "steps": [
+    "\\(\\ln L = -\\tfrac n2\\ln(2\\pi v) - \\tfrac{1}{2v}\\sum x_i^2\\).",
+    "\\(-\\tfrac n{2v} + \\tfrac{1}{2v^2}\\sum x_i^2 = 0\\).",
+    "\\(\\hat v = \\tfrac1n\\sum x_i^2\\)."
+   ],
+   "answer": "\\(\\hat\\sigma^2 = \\tfrac1n\\sum x_i^2\\)",
+   "tool": "MLE recipe",
+   "minutes": 5
+  },
+  {
+   "id": "mar-1",
+   "topic": "markov",
+   "difficulty": "easy",
+   "title": "Two steps of a weather chain",
+   "statement": "Sunny → sunny 0.9, sunny → rainy 0.1; rainy → sunny 0.5, rainy → rainy 0.5. It’s sunny today. What is the probability it is sunny in 2 days?",
+   "hints": [
+    "q(1) = first row of M.",
+    "Each new entry = old row · column."
+   ],
+   "steps": [
+    "\\(q(1) = [0.9,\\ 0.1]\\).",
+    "\\(q(2)_{\\text{sunny}} = 0.9(0.9) + 0.1(0.5)\\)."
+   ],
+   "answer": "\\(0.86\\)",
+   "tool": "stepping a chain",
+   "minutes": 3
+  },
+  {
+   "id": "mar-2",
+   "topic": "markov",
+   "difficulty": "medium",
+   "title": "Stationary weather",
+   "statement": "For the weather chain above, find the stationary distribution.",
+   "hints": [
+    "Balance one state, then normalize.",
+    "Flow out of sunny = flow into sunny."
+   ],
+   "steps": [
+    "\\(0.1\\pi_S = 0.5\\pi_R \\Rightarrow \\pi_S = 5\\pi_R\\).",
+    "\\(\\pi_S + \\pi_R = 1 \\Rightarrow \\pi_R = \\tfrac16,\\ \\pi_S = \\tfrac56\\)."
+   ],
+   "answer": "\\(\\pi = \\left(\\tfrac56,\\ \\tfrac16\\right)\\)",
+   "tool": "stationary distribution",
+   "minutes": 4
+  },
+  {
+   "id": "mar-3",
+   "topic": "markov",
+   "difficulty": "medium",
+   "title": "A lazy three-state chain",
+   "statement": "\\(M = \\begin{pmatrix}0.5&0.5&0\\\\0.25&0.5&0.25\\\\0&0.5&0.5\\end{pmatrix}\\). Find the stationary distribution.",
+   "hints": [
+    "Write π₂ and π₃ in terms of π₁."
+   ],
+   "steps": [
+    "State 1 balance: \\(\\pi_1 = 0.5\\pi_1 + 0.25\\pi_2 \\Rightarrow \\pi_2 = 2\\pi_1\\).",
+    "By symmetry \\(\\pi_3 = \\pi_1\\).",
+    "\\(\\pi_1 + 2\\pi_1 + \\pi_1 = 1 \\Rightarrow \\pi_1 = \\tfrac14\\)."
+   ],
+   "answer": "\\(\\pi = \\left(\\tfrac14,\\tfrac12,\\tfrac14\\right)\\)",
+   "tool": "stationary distribution",
+   "minutes": 5
+  },
+  {
+   "id": "mar-4",
+   "topic": "markov",
+   "difficulty": "hard",
+   "title": "A walk that never settles",
+   "statement": "A random walk on the path graph 1 — 2 — 3 moves to a uniformly random neighbor each step. Find its stationary distribution. Does \\(q(t)\\) converge to it from state 1?",
+   "hints": [
+    "π ∝ degree for random walks on undirected graphs.",
+    "Look at which states you can be in at even vs odd times."
+   ],
+   "steps": [
+    "Degrees 1, 2, 1 ⇒ \\(\\pi = \\left(\\tfrac14,\\tfrac12,\\tfrac14\\right)\\).",
+    "From state 1 you’re at state 2 at every odd time and at 1 or 3 at even times.",
+    "The chain is periodic (period 2), so \\(q(t)\\) oscillates and doesn’t converge, even though π exists."
+   ],
+   "answer": "\\(\\pi=(\\tfrac14,\\tfrac12,\\tfrac14)\\); no convergence (periodic)",
+   "tool": "fundamental theorem conditions",
+   "minutes": 5
+  },
+  {
+   "id": "mar-5",
+   "topic": "markov",
+   "difficulty": "hard",
+   "title": "Gambler’s ruin, small",
+   "statement": "A walk on \\(\\{0,1,2,3\\}\\) starts at 1 and moves ±1 with probability ½ each, stopping when it hits 0 or 3. Find the probability it reaches 3 first, and the expected number of steps.",
+   "hints": [
+    "Let \\(p_k\\) = P(reach 3 first from k). Condition on the first step.",
+    "Same idea for expected steps \\(e_k\\), with \\(e_0=e_3=0\\)."
+   ],
+   "steps": [
+    "\\(p_1 = \\tfrac12p_2\\), \\(p_2 = \\tfrac12p_1 + \\tfrac12\\). Solve: \\(p_1 = \\tfrac13\\).",
+    "\\(e_1 = 1+\\tfrac12e_2\\), \\(e_2 = 1+\\tfrac12e_1\\). Solve: \\(e_1 = 2\\)."
+   ],
+   "answer": "\\(\\tfrac13\\); 2 steps",
+   "tool": "first-step analysis",
+   "minutes": 6
+  }
+ ]
+}

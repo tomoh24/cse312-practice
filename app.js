@@ -1,0 +1,284 @@
+(() => {
+'use strict';
+const KEY = 'p312.v1';
+const EXAM = new Date('2026-12-14T12:30:00-08:00');
+const COLORS = {counting:'#d2463c',probability:'#2f6fe0',expectation:'#2f9e5b',discrete:'#c98a1b',continuous:'#8a4fd0',clt:'#0f8b8d',joint:'#d6672a',bounds:'#5b6472',mle:'#b0367a',markov:'#3b7d3b'};
+
+let DB = {topics: [], problems: []};
+let S = load();
+let listCtx = [];          // ids of the current list, for prev/next
+const $ = (s, el = document) => el.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function load(){
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { s = {}; }
+  return Object.assign({status:{}, pinned:{}, notes:{}, recent:[], solvedLog:[], hints:{}, session:null}, s);
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const dayKey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const byId = id => DB.problems.find(p => p.id === id);
+const topic = id => DB.topics.find(t => t.id === id);
+const status = id => S.status[id] || 'new';
+const tile = (p, lg) => { const t = topic(p.topic || p.id); const tid = p.topic || p.id; return `<span class="tile${lg?' lg':''}" style="background:${COLORS[tid]}">${t.mark}</span>`; };
+const stBadge = id => { const s = status(id); return `<span class="st ${s}">${s==='solved'?'Solved':s==='review'?'Review':'New'}</span>`; };
+const math = el => { if (window.renderMathInElement) { try { renderMathInElement(el, {delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}], throwOnError:false}); } catch (e) {} } };
+
+function setStatus(id, s){
+  const before = status(id);
+  if (S.status[id] === s) delete S.status[id]; else S.status[id] = s;
+  if (status(id) === 'solved' && before !== 'solved') S.solvedLog.push({id, d: dayKey(new Date())});
+  if (before === 'solved' && status(id) !== 'solved') S.solvedLog = S.solvedLog.filter(x => x.id !== id);
+  save();
+}
+function touch(id){ S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); }
+
+/* ── Sidebar ───────────────────────────────────── */
+function renderSide(route){
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('on', a.dataset.view === route.view && !route.topic));
+  $('#side-topics').innerHTML = DB.topics.map(t => {
+    const ps = DB.problems.filter(p => p.topic === t.id), done = ps.filter(p => status(p.id) === 'solved').length;
+    return `<a href="#/problems/${t.id}" class="${route.topic===t.id?'on':''}">${tile({topic:t.id})}<span>${esc(t.name)}</span><span class="n">${done}/${ps.length}</span></a>`;
+  }).join('');
+  const pins = Object.keys(S.pinned).map(byId).filter(Boolean);
+  $('#side-pinned').innerHTML = pins.length ? pins.map(p => `<a href="#/p/${p.id}">${tile(p)}<span>${esc(p.title)}</span></a>`).join('') : '<div class="empty">Pin a problem to keep it here</div>';
+  const rec = S.recent.map(byId).filter(Boolean).slice(0, 4);
+  $('#side-recent').innerHTML = rec.length ? rec.map(p => `<a href="#/p/${p.id}">${tile(p)}<span>${esc(p.title)}</span></a>`).join('') : '<div class="empty">Nothing opened yet</div>';
+}
+
+/* ── Home ──────────────────────────────────────── */
+function home(){
+  const now = new Date(), h = now.getHours();
+  const greet = h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const left = Math.max(0, EXAM - now), days = Math.floor(left / 864e5), hrs = Math.floor(left / 36e5) % 24;
+  const total = DB.problems.length, solved = DB.problems.filter(p => status(p.id) === 'solved').length;
+  const today = S.solvedLog.filter(x => x.d === dayKey(now)).length;
+  const review = DB.problems.filter(p => status(p.id) === 'review');
+  const cov = DB.topics.map(t => { const ps = DB.problems.filter(p => p.topic === t.id); return {t, n: ps.length, done: ps.filter(p => status(p.id) === 'solved').length}; })
+    .sort((a, b) => a.done / a.n - b.done / b.n);
+  const weakest = cov[0].t;
+  const next = [...review, ...cov.flatMap(c => DB.problems.filter(p => p.topic === c.t.id && status(p.id) === 'new').slice(0, 1))].slice(0, 4);
+  const rec = S.recent.map(byId).filter(Boolean).slice(0, 4);
+  const barColor = ['var(--green)', 'var(--grey)', 'var(--blue)'];
+  listCtx = DB.problems.map(p => p.id);
+  return `
+  <div class="eyebrow">${now.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</div>
+  <h1>${greet}</h1>
+  <p class="sub">${left > 0 ? `${days ? days + 'd ' : ''}${hrs}h until the final · Mon Dec 14, 12:30 pm` : 'The final has started. Good luck!'}</p>
+  <div class="grid">
+    <section class="card"><h2>Solved<span class="r">${total - solved} to go</span></h2>
+      <div class="big">${solved} <span style="color:var(--faint);font-weight:400">/ ${total}</span></div>
+      <div class="delta${today?'':' neg'}" style="${today?'':'color:var(--muted)'}">${today ? `▲ ${today} solved today` : 'None solved yet today'}</div>
+      <svg class="spark" id="spark" aria-label="Problems solved over the last 7 days"></svg>
+    </section>
+    <section class="card"><h2>Coverage by topic<span class="r">weakest first</span></h2>
+      ${cov.slice(0, 3).map((c, i) => `<div class="bar-row"><div class="bar-top"><b>${esc(c.t.name)}</b><span>${c.done} / ${c.n}</span></div><div class="bar"><i style="width:${100*c.done/c.n}%;background:${barColor[i]}"></i></div></div>`).join('')}
+      <a class="row" href="#/problems" style="padding:6px 0;color:var(--muted);font-size:13px">See all ten topics →</a>
+    </section>
+    <section class="card"><h2>Recent</h2>
+      ${rec.length ? rec.map(p => `<a class="row" href="#/p/${p.id}">${tile(p)}<span class="t">${esc(p.title)}</span>${stBadge(p.id)}</a>`).join('') : '<p class="sub" style="font-size:14px">Problems you open show up here.</p>'}
+    </section>
+    <section class="card"><h2>Up next<span class="r">${review.length} flagged for review</span></h2>
+      ${next.map(p => `<a class="row" href="#/p/${p.id}">${tile(p)}<span class="t">${esc(p.title)}<div class="meta">${esc(topic(p.topic).name)} · ${p.difficulty}</div></span><span class="v">~${p.minutes} min</span></a>`).join('') || '<p class="sub">Everything’s solved. Try a mixed set.</p>'}
+    </section>
+  </div>
+  <div class="chips">
+    <button class="chip-q" data-go="hard">Give me a random <b>hard</b> problem</button>
+    <button class="chip-q" data-go="weak">Something from <b>${esc(weakest.name)}</b></button>
+    <button class="chip-q" data-go="review">Redo what I <b>flagged</b></button>
+    <button class="chip-q" data-go="session">Start a <b>mixed set of 5</b></button>
+  </div>
+  <div class="ask" id="ask" role="button" tabindex="0">Search for a problem, topic or tool…<span class="go">↑</span></div>`;
+}
+function drawSpark(){
+  const s = $('#spark'); if (!s) return;
+  const W = s.clientWidth, H = s.clientHeight, days = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(dayKey(d)); }
+  let run = S.solvedLog.filter(x => x.d < days[0]).length;
+  const pts = days.map(d => (run += S.solvedLog.filter(x => x.d === d).length));
+  const max = Math.max(4, ...pts), x = i => 4 + i * (W - 8) / 6, y = v => H - 6 - v / max * (H - 16);
+  const line = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+  s.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  s.innerHTML = `<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f9e5b" stop-opacity=".22"/><stop offset="1" stop-color="#2f9e5b" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line}L${x(6)},${H}L${x(0)},${H}Z" fill="url(#g)"/><path d="${line}" fill="none" stroke="#2f9e5b" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${x(6)}" cy="${y(pts[6])}" r="3.5" fill="#2f9e5b"/>`;
+}
+
+/* ── Problem list ──────────────────────────────── */
+const F = {topic: '', diff: '', st: '', q: ''};
+function listView(route){
+  if (route.view === 'review') { F.topic = ''; F.diff = ''; F.st = 'review'; }
+  else if (route.topic !== undefined) F.topic = route.topic || '';
+  const q = F.q.toLowerCase();
+  const ps = DB.problems.filter(p => (!F.topic || p.topic === F.topic) && (!F.diff || p.difficulty === F.diff) && (!F.st || status(p.id) === F.st)
+    && (!q || (p.title + ' ' + p.tool + ' ' + topic(p.topic).name + ' ' + p.statement).toLowerCase().includes(q)));
+  listCtx = ps.map(p => p.id);
+  const seg = (k, opts) => `<div class="seg" role="group">${opts.map(([v, l]) => `<button data-f="${k}" data-v="${v}" class="${F[k]===v?'on':''}">${l}</button>`).join('')}</div>`;
+  const title = route.view === 'review' ? 'Review queue' : F.topic ? topic(F.topic).name : 'All problems';
+  return `
+  <div class="eyebrow">${ps.length} problem${ps.length===1?'':'s'}</div>
+  <h1>${esc(title)}</h1>
+  <p class="sub">${route.view === 'review' ? 'Problems you flagged. Redo each one cold, then mark it solved.' : 'Every problem is original and in scope for the final.'}</p>
+  <div class="filters">
+    <select class="sel" id="f-topic" aria-label="Topic"><option value="">All topics</option>${DB.topics.map(t => `<option value="${t.id}"${F.topic===t.id?' selected':''}>${esc(t.name)}</option>`).join('')}</select>
+    ${seg('diff', [['', 'Any'], ['easy', 'Easy'], ['medium', 'Medium'], ['hard', 'Hard']])}
+    ${seg('st', [['', 'All'], ['new', 'New'], ['review', 'Review'], ['solved', 'Solved']])}
+  </div>
+  <section class="card list">
+    ${ps.length ? ps.map(p => `<a class="row" href="#/p/${p.id}">${tile(p, true)}<span class="t">${esc(p.title)}<div class="meta">${esc(topic(p.topic).name)} · ${esc(p.tool)}</div></span><span class="diff hide-sm${p.difficulty==='hard'?' hard':''}">${p.difficulty}</span><span class="v meta hide-sm">~${p.minutes} min</span>${stBadge(p.id)}</a>`).join('')
+      : `<div class="empty-state">${F.st === 'review' ? 'Nothing flagged. Use “Needs review” on any problem you miss.' : 'No problems match these filters.'}</div>`}
+  </section>`;
+}
+
+/* ── Problem detail ────────────────────────────── */
+let showSol = false;
+function problemBody(p, inSession){
+  const shown = S.hints[p.id] || 0, st = status(p.id);
+  return `
+  <div class="pv">
+    <div>
+      <section class="card"><div class="statement">${p.statement}</div>
+        ${p.hints.slice(0, shown).map((h, i) => `<div class="hint"><b>Hint ${i+1}.</b> ${h}</div>`).join('')}
+        <div class="actions">
+          <button class="btn" id="b-hint" ${shown >= p.hints.length ? 'disabled' : ''}>${shown >= p.hints.length ? 'No more hints' : `Show hint ${shown+1} of ${p.hints.length}`}</button>
+          <button class="btn dark" id="b-sol">${showSol ? 'Hide solution' : 'Show solution'}</button>
+        </div>
+      </section>
+      ${showSol ? `<section class="card" style="margin-top:16px"><h2>Solution</h2><ol class="steps">${p.steps.map(s => `<li>${s}</li>`).join('')}</ol><div class="answer"><b>Answer</b>${p.answer}</div></section>` : ''}
+      <div class="actions">
+        <button class="btn good${st==='solved'?' on':''}" id="b-solved">✓ ${st==='solved'?'Solved':'Mark solved'}</button>
+        <button class="btn warn${st==='review'?' on':''}" id="b-review">⚑ ${st==='review'?'Flagged for review':'Needs review'}</button>
+        <button class="btn" id="b-pin">${S.pinned[p.id] ? '★ Pinned' : '☆ Pin'}</button>
+      </div>
+      ${inSession ? '' : (() => { const i = listCtx.indexOf(p.id), pr = listCtx[i-1], nx = listCtx[i+1];
+        return `<div class="nav-pn"><a class="btn" ${pr ? `href="#/p/${pr}"` : 'aria-disabled="true" style="opacity:.4"'}>← Previous</a><a class="btn" ${nx ? `href="#/p/${nx}"` : 'aria-disabled="true" style="opacity:.4"'}>Next →</a></div>`; })()}
+      <div class="kb">Keys: <kbd>H</kbd> hint · <kbd>S</kbd> solution · <kbd>D</kbd> solved · <kbd>R</kbd> review${inSession ? '' : ' · <kbd>J</kbd>/<kbd>K</kbd> next/prev'}</div>
+    </div>
+    <aside class="card side-card">
+      <h2>Details</h2>
+      <dl><dt>Topic</dt><dd>${esc(topic(p.topic).name)}</dd><dt>Tool</dt><dd>${esc(p.tool)}</dd><dt>Difficulty</dt><dd>${p.difficulty} · about ${p.minutes} min</dd><dt>Status</dt><dd>${stBadge(p.id)}</dd></dl>
+      <h2 style="margin-top:16px">Notes</h2>
+      <textarea id="notes" placeholder="Where you got stuck, the trick that worked…">${esc(S.notes[p.id] || '')}</textarea>
+    </aside>
+  </div>`;
+}
+function problemView(id){
+  const p = byId(id); if (!p) return '<div class="empty-state">That problem doesn’t exist.</div>';
+  touch(id);
+  if (!listCtx.length) listCtx = DB.problems.map(x => x.id);
+  return `<div class="eyebrow">${esc(topic(p.topic).name)} · ${p.difficulty}</div><h1 style="display:flex;align-items:center;gap:12px">${tile(p, true)}${esc(p.title)}</h1>${problemBody(p, false)}`;
+}
+
+/* ── Mixed set ─────────────────────────────────── */
+function newSession(n){
+  const pool = DB.problems.filter(p => status(p.id) !== 'solved');
+  const src = pool.length >= n ? pool : DB.problems.slice();
+  for (let i = src.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [src[i], src[j]] = [src[j], src[i]]; }
+  const picked = [], seen = new Set();
+  for (const p of src) if (!seen.has(p.topic) && picked.length < n) { picked.push(p.id); seen.add(p.topic); }
+  for (const p of src) if (picked.length < n && !picked.includes(p.id)) picked.push(p.id);
+  S.session = {ids: picked, i: 0, started: Date.now()}; save();
+}
+function sessionView(){
+  const se = S.session;
+  if (!se || se.i >= se.ids.length) {
+    const done = se ? se.ids : [];
+    return `<div class="eyebrow">Mixed set</div><h1>${done.length ? 'Set complete' : 'Practice like the exam'}</h1>
+      <p class="sub">${done.length ? `${done.filter(id => status(id) === 'solved').length} of ${done.length} solved, ${done.filter(id => status(id) === 'review').length} flagged for review.` : 'Problems from different topics, unsolved first, so you practice picking the right tool without the topic label to help.'}</p>
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+        ${[[5, 'Quick', '~25 min'], [8, 'Standard', '~40 min'], [12, 'Exam length', '~60 min']].map(([n, l, t]) => `<button class="card row" data-start="${n}" style="display:block;text-align:left;cursor:pointer;font:inherit"><h2>${l}</h2><div class="big">${n}</div><div class="meta">problems · ${t}</div></button>`).join('')}
+      </div>`;
+  }
+  const p = byId(se.ids[se.i]); touch(p.id);
+  return `<div class="eyebrow">Mixed set · problem ${se.i + 1} of ${se.ids.length}</div>
+    <div class="sess-top"><div class="dots">${se.ids.map((id, k) => `<i class="${k === se.i ? 'cur' : status(id) === 'solved' ? 'done' : status(id) === 'review' ? 'rev' : ''}"></i>`).join('')}</div>
+    <button class="btn" id="s-next" style="margin-left:auto">${se.i + 1 === se.ids.length ? 'Finish set' : 'Next problem →'}</button></div>
+    <h1 style="margin-top:16px">${esc(p.title)}</h1><p class="sub" style="font-size:13px">Topic hidden until you open the solution: ${showSol ? esc(topic(p.topic).name) : '—'}</p>
+    ${problemBody(p, true)}`;
+}
+
+/* ── Router ────────────────────────────────────── */
+function parse(){
+  const h = location.hash.replace(/^#\/?/, '').split('/');
+  if (h[0] === 'p' && h[1]) return {view: 'problem', id: h[1]};
+  if (h[0] === 'problems') return {view: 'problems', topic: h[1] || ''};
+  if (h[0] === 'review') return {view: 'review'};
+  if (h[0] === 'session') return {view: 'session'};
+  return {view: 'home'};
+}
+let lastId = null;
+function render(){
+  const r = parse(), v = $('#view');
+  if (r.view === 'problem' && r.id !== lastId) { showSol = false; }
+  lastId = r.view === 'problem' ? r.id : r.view === 'session' && S.session ? S.session.ids[S.session.i] : null;
+  v.innerHTML = r.view === 'home' ? home() : r.view === 'problem' ? problemView(r.id) : r.view === 'session' ? sessionView() : listView(r);
+  renderSide(r); math(v); drawSpark();
+  $('#side').classList.remove('open');
+}
+function current(){ const r = parse(); return r.view === 'problem' ? byId(r.id) : r.view === 'session' && S.session && S.session.i < S.session.ids.length ? byId(S.session.ids[S.session.i]) : null; }
+
+/* ── Events ────────────────────────────────────── */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,[data-go],#ask'); if (!t) return;
+  const p = current();
+  if (t.id === 'b-hint' && p) { S.hints[p.id] = Math.min(p.hints.length, (S.hints[p.id] || 0) + 1); save(); render(); }
+  else if (t.id === 'b-sol') { showSol = !showSol; render(); }
+  else if (t.id === 'b-solved' && p) { setStatus(p.id, 'solved'); render(); }
+  else if (t.id === 'b-review' && p) { setStatus(p.id, 'review'); render(); }
+  else if (t.id === 'b-pin' && p) { if (S.pinned[p.id]) delete S.pinned[p.id]; else S.pinned[p.id] = true; save(); render(); }
+  else if (t.id === 's-next') { S.session.i++; showSol = false; save(); render(); scrollTo(0, 0); }
+  else if (t.dataset.start) { newSession(+t.dataset.start); showSol = false; render(); }
+  else if (t.dataset.f) { F[t.dataset.f] = t.dataset.v; render(); }
+  else if (t.dataset.go) {
+    const g = t.dataset.go;
+    if (g === 'session') { newSession(5); location.hash = '#/session'; render(); }
+    else if (g === 'review') location.hash = '#/review';
+    else if (g === 'hard') { const c = DB.problems.filter(x => x.difficulty === 'hard' && status(x.id) !== 'solved'); const pick = (c.length ? c : DB.problems.filter(x => x.difficulty === 'hard'))[Math.floor(Math.random() * (c.length || 1))]; location.hash = '#/p/' + pick.id; }
+    else if (g === 'weak') { const w = DB.topics.map(t => ({t, r: DB.problems.filter(x => x.topic === t.id && status(x.id) === 'solved').length / DB.problems.filter(x => x.topic === t.id).length})).sort((a, b) => a.r - b.r)[0].t; const c = DB.problems.filter(x => x.topic === w.id && status(x.id) !== 'solved'); location.hash = '#/p/' + (c[0] || DB.problems.find(x => x.topic === w.id)).id; }
+  }
+  else if (t.id === 'ask' || t.id === 'open-search' || t.id === 'open-search-m') openPal();
+  else if (t.id === 'open-side') $('#side').classList.add('open');
+  else if (t.id === 'close-side') $('#side').classList.remove('open');
+});
+document.addEventListener('change', e => { if (e.target.id === 'f-topic') { location.hash = e.target.value ? '#/problems/' + e.target.value : '#/problems'; } });
+document.addEventListener('input', e => { if (e.target.id === 'notes') { const p = current(); if (p) { S.notes[p.id] = e.target.value; save(); } } });
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPal(); return; }
+  if (!$('#palette').hidden || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toLowerCase(), r = parse();
+  const click = id => { const b = document.getElementById(id); if (b && !b.disabled) b.click(); };
+  if (k === 'h') click('b-hint'); else if (k === 's') click('b-sol'); else if (k === 'd') click('b-solved'); else if (k === 'r') click('b-review');
+  else if (r.view === 'problem' && (k === 'j' || k === 'k')) { const i = listCtx.indexOf(r.id), n = listCtx[i + (k === 'j' ? 1 : -1)]; if (n) location.hash = '#/p/' + n; }
+  else if (k === '/' ) { e.preventDefault(); openPal(); }
+});
+
+/* ── Command palette ───────────────────────────── */
+let palSel = 0, palItems = [];
+function openPal(){ $('#palette').hidden = false; const i = $('#pal-input'); i.value = ''; palSel = 0; fillPal(''); setTimeout(() => i.focus(), 0); }
+function closePal(){ $('#palette').hidden = true; }
+function fillPal(q){
+  q = q.toLowerCase().trim();
+  const views = [['#/home', 'Home'], ['#/problems', 'All problems'], ['#/review', 'Review queue'], ['#/session', 'Mixed set']].map(([h, n]) => ({h, n, kind: 'Go to'}));
+  const tps = DB.topics.map(t => ({h: '#/problems/' + t.id, n: t.name, kind: 'Topic', tile: tile({topic: t.id})}));
+  const ps = DB.problems.map(p => ({h: '#/p/' + p.id, n: p.title, kind: topic(p.topic).name + ' · ' + p.difficulty, tile: tile(p), hay: (p.title + ' ' + p.tool + ' ' + topic(p.topic).name + ' ' + p.statement).toLowerCase()}));
+  palItems = [...views, ...tps, ...ps].filter(x => !q || (x.hay || x.n.toLowerCase()).includes(q)).slice(0, 40);
+  palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
+  $('#pal-list').innerHTML = palItems.length ? palItems.map((x, i) => `<button class="row${i === palSel ? ' sel-on' : ''}" data-h="${x.h}">${x.tile || '<span class="tile" style="background:#bdb3a8">→</span>'}<span class="t">${esc(x.n)}</span><span class="meta">${esc(x.kind)}</span></button>`).join('') : '<div class="empty-state">No matches</div>';
+}
+$('#pal-input').addEventListener('input', e => { palSel = 0; fillPal(e.target.value); });
+$('#pal-input').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown') { palSel = Math.min(palItems.length - 1, palSel + 1); fillPal(e.target.value); e.preventDefault(); }
+  else if (e.key === 'ArrowUp') { palSel = Math.max(0, palSel - 1); fillPal(e.target.value); e.preventDefault(); }
+  else if (e.key === 'Enter' && palItems[palSel]) { location.hash = palItems[palSel].h; closePal(); }
+  else if (e.key === 'Escape') closePal();
+});
+$('#pal-list').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) { location.hash = b.dataset.h; closePal(); } });
+$('#palette').addEventListener('click', e => { if (e.target.id === 'palette') closePal(); });
+
+window.addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+window.addEventListener('resize', drawSpark);
+
+fetch('data/problems.json').then(r => r.json()).then(d => { DB = d; render(); })
+  .catch(() => { $('#view').innerHTML = '<div class="empty-state">Couldn’t load the problem bank. Refresh to try again.</div>'; });
+})();
