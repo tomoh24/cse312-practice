@@ -63,7 +63,7 @@ function home(){
   listCtx = DB.problems.map(p => p.id);
   return `
   <div class="eyebrow">${now.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</div>
-  <h1>${greet}</h1>
+  <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px"><h1>${greet}</h1><button class="btn primary lg" data-go="session">Start a mixed set <span class="arr">→</span></button></div>
   <p class="sub">${left > 0 ? `${days ? days + 'd ' : ''}${hrs}h until the final · Mon Dec 14, 12:30 pm` : 'The final has started. Good luck!'}</p>
   <div class="grid">
     <section class="card"><h2>Solved<span class="r">${total - solved} to go</span></h2>
@@ -151,7 +151,7 @@ function problemBody(p, inSession){
         <button class="btn" id="b-pin">${S.pinned[p.id] ? '★ Pinned' : '☆ Pin'}</button>
       </div>
       ${inSession ? '' : (() => { const i = listCtx.indexOf(p.id), pr = listCtx[i-1], nx = listCtx[i+1];
-        return `<div class="nav-pn"><a class="btn" ${pr ? `href="#/p/${pr}"` : 'aria-disabled="true" style="opacity:.4"'}>← Previous</a><a class="btn" ${nx ? `href="#/p/${nx}"` : 'aria-disabled="true" style="opacity:.4"'}>Next →</a></div>`; })()}
+        return `<div class="nav-pn"><a class="btn" ${pr ? `href="#/p/${pr}"` : 'aria-disabled="true"'}>← Previous</a><a class="btn primary" ${nx ? `href="#/p/${nx}"` : 'aria-disabled="true"'}>Next <span class="arr">→</span></a></div>`; })()}
       <div class="kb">Keys: <kbd>H</kbd> hint · <kbd>S</kbd> solution · <kbd>D</kbd> solved · <kbd>R</kbd> review${inSession ? '' : ' · <kbd>J</kbd>/<kbd>K</kbd> next/prev'}</div>
     </div>
     <aside class="card side-card">
@@ -192,7 +192,7 @@ function sessionView(){
   const p = byId(se.ids[se.i]); touch(p.id);
   return `<div class="eyebrow">Mixed set · problem ${se.i + 1} of ${se.ids.length}</div>
     <div class="sess-top"><div class="dots">${se.ids.map((id, k) => `<i class="${k === se.i ? 'cur' : status(id) === 'solved' ? 'done' : status(id) === 'review' ? 'rev' : ''}"></i>`).join('')}</div>
-    <button class="btn" id="s-next" style="margin-left:auto">${se.i + 1 === se.ids.length ? 'Finish set' : 'Next problem →'}</button></div>
+    <button class="btn primary" id="s-next" style="margin-left:auto">${se.i + 1 === se.ids.length ? 'Finish set' : 'Next problem <span class="arr">→</span>'}</button></div>
     <h1 style="margin-top:16px">${esc(p.title)}</h1><p class="sub" style="font-size:13px">Topic hidden until you open the solution: ${showSol ? esc(topic(p.topic).name) : '—'}</p>
     ${problemBody(p, true)}`;
 }
