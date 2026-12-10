@@ -40,8 +40,12 @@ kbd{font:500 11px/1 Lexend,system-ui,sans-serif;color:var(--muted);background:rg
 .mini a span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini .empty{font-size:12.5px;color:var(--faint);padding:2px 10px}
 
-.tile{display:inline-grid;place-items:center;flex:none;width:22px;height:22px;border-radius:7px;font:600 11px/1 Lexend,sans-serif;color:#fff}
-.tile.lg{width:34px;height:34px;border-radius:10px;font-size:14px}
+.tile{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:7px;color:#fff;font:600 11px/1 Lexend,sans-serif;
+  background-color:var(--tc,#bdb3a8);background-image:linear-gradient(rgba(255,255,255,.28) 0%,rgba(255,255,255,0) 55%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(40,20,0,.22)}
+.tile svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tile.lg{width:36px;height:36px;border-radius:11px}
+.tile.lg svg{width:21px;height:21px;stroke-width:1.8}
 
 .main{min-height:100vh}
 .view{max-width:1040px;margin:0 auto;padding:44px clamp(16px,4vw,48px) 120px}

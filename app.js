@@ -20,7 +20,21 @@ const dayKey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0
 const byId = id => DB.problems.find(p => p.id === id);
 const topic = id => DB.topics.find(t => t.id === id);
 const status = id => S.status[id] || 'new';
-const tile = (p, lg) => { const t = topic(p.topic || p.id); const tid = p.topic || p.id; return `<span class="tile${lg?' lg':''}" style="background:${COLORS[tid]}">${t.mark}</span>`; };
+/* Topic icons: 24×24 line glyphs, drawn in white on the glossy topic tile */
+const ICONS = {
+  counting:   '<path d="M5 5v14M9 5v14M13 5v14M17 5v14"/><path d="M3 16L20 8"/>',
+  probability:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.3" fill="currentColor" stroke="none"/>',
+  expectation:'<path d="M4 9h16"/><path d="M12 9v9"/><path d="M8.5 18h7"/><path d="M6 9l-2.5 5h5z"/><path d="M18 9l-2.5 5h5z"/>',
+  discrete:   '<path d="M4 20h16"/><path d="M6.5 20v-6M10.5 20V7M14.5 20v-9M18.5 20v-4"/>',
+  continuous: '<path d="M3 19c3 0 4-11 9-11s6 11 9 11"/><path d="M3 19h18"/>',
+  clt:        '<path d="M17.5 5H6.5l5.5 7-5.5 7h11"/>',
+  joint:      '<path d="M4 4v16h16"/><circle cx="9" cy="14" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="17" cy="7" r="1.3" fill="currentColor" stroke="none"/>',
+  bounds:     '<path d="M15 12.6c2 2.9 3.9 4.9 6 5.4V19h-6z" fill="currentColor" stroke="none" opacity=".6"/><path d="M3 19c3 0 4-12 8-12 3 0 5 8 10 11"/><path d="M15 5v14"/><path d="M3 19h18"/>',
+  mle:        '<path d="M3 19c3.5 0 5-12 9-12s5.5 12 9 12"/><path d="M12 3v4"/><circle cx="12" cy="7" r="2"/>',
+  markov:     '<circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8.5 7h7"/><path d="M16.8 9.2l-3.6 6.6"/><path d="M10.8 15.8L7.2 9.2"/><path d="M13 5l2.5 2-2.5 2"/>'
+};
+const tile = (p, lg) => { const tid = p.topic || p.id, t = topic(tid);
+  return `<span class="tile${lg?' lg':''}" style="--tc:${COLORS[tid]}" title="${esc(t.name)}" aria-label="${esc(t.name)}" role="img"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[tid] || ''}</svg></span>`; };
 const stBadge = id => { const s = status(id); return `<span class="st ${s}">${s==='solved'?'Solved':s==='review'?'Review':'New'}</span>`; };
 const math = el => { if (window.renderMathInElement) { try { renderMathInElement(el, {delimiters:[{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}], throwOnError:false}); } catch (e) {} } };
 
@@ -264,7 +278,7 @@ function fillPal(q){
   const ps = DB.problems.map(p => ({h: '#/p/' + p.id, n: p.title, kind: topic(p.topic).name + ' · ' + p.difficulty, tile: tile(p), hay: (p.title + ' ' + p.tool + ' ' + topic(p.topic).name + ' ' + p.statement).toLowerCase()}));
   palItems = [...views, ...tps, ...ps].filter(x => !q || (x.hay || x.n.toLowerCase()).includes(q)).slice(0, 40);
   palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
-  $('#pal-list').innerHTML = palItems.length ? palItems.map((x, i) => `<button class="row${i === palSel ? ' sel-on' : ''}" data-h="${x.h}">${x.tile || '<span class="tile" style="background:#bdb3a8">→</span>'}<span class="t">${esc(x.n)}</span><span class="meta">${esc(x.kind)}</span></button>`).join('') : '<div class="empty-state">No matches</div>';
+  $('#pal-list').innerHTML = palItems.length ? palItems.map((x, i) => `<button class="row${i === palSel ? ' sel-on' : ''}" data-h="${x.h}">${x.tile || '<span class="tile" style="--tc:#bdb3a8">→</span>'}<span class="t">${esc(x.n)}</span><span class="meta">${esc(x.kind)}</span></button>`).join('') : '<div class="empty-state">No matches</div>';
 }
 $('#pal-input').addEventListener('input', e => { palSel = 0; fillPal(e.target.value); });
 $('#pal-input').addEventListener('keydown', e => {
