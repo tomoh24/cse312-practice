@@ -13,7 +13,7 @@ const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 function load(){
   let s = {};
   try { s = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { s = {}; }
-  return Object.assign({status:{}, pinned:{}, notes:{}, recent:[], solvedLog:[], hints:{}, session:null}, s);
+  return Object.assign({status:{}, pinned:{}, notes:{}, recent:[], solvedLog:[], hints:{}, sol:{}, firstSeen:{}, session:null}, s);
 }
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 const dayKey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
@@ -45,7 +45,7 @@ function setStatus(id, s){
   if (before === 'solved' && status(id) !== 'solved') S.solvedLog = S.solvedLog.filter(x => x.id !== id);
   save();
 }
-function touch(id){ S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); }
+function touch(id){ if (!S.firstSeen[id]) S.firstSeen[id] = dayKey(new Date()); S.recent = [id, ...S.recent.filter(x => x !== id)].slice(0, 8); save(); }
 
 /* ── Sidebar ───────────────────────────────────── */
 function renderSide(route){
@@ -211,6 +211,84 @@ function sessionView(){
     ${problemBody(p, true)}`;
 }
 
+/* ── Progress ──────────────────────────────────── */
+function progressView(){
+  const now = new Date(), PS = DB.problems, N = PS.length;
+  const st = id => status(id);
+  const solved = PS.filter(p => st(p.id) === 'solved'), review = PS.filter(p => st(p.id) === 'review');
+  const clean = solved.filter(p => !S.sol[p.id] && !(S.hints[p.id] > 0));
+  const withHint = solved.filter(p => S.hints[p.id] > 0 && !S.sol[p.id]);
+  const peeked = solved.filter(p => S.sol[p.id]);
+  const minsLeft = PS.filter(p => st(p.id) !== 'solved').reduce((a, p) => a + p.minutes, 0);
+  const left = Math.max(0, EXAM - now), sunday = new Date(2026, 11, 13), today0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const daysLeft = Math.max(1, Math.round((sunday - today0) / 864e5) + 1);
+  const pace = Math.ceil((N - solved.length) / daysLeft);
+  const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d); }
+  const perDay = days.map(d => S.solvedLog.filter(x => x.d === dayKey(d)).length), maxDay = Math.max(1, ...perDay);
+  const active = new Set(S.solvedLog.map(x => x.d));
+  let streak = 0; for (let i = 0; ; i++) { const d = new Date(); d.setDate(d.getDate() - i); if (active.has(dayKey(d))) streak++; else if (i > 0 || !active.size) break; else continue; }
+
+  const rows = DB.topics.map(t => {
+    const ps = PS.filter(p => p.topic === t.id), n = ps.length;
+    const s = ps.filter(p => st(p.id) === 'solved'), r = ps.filter(p => st(p.id) === 'review');
+    const diff = ['easy', 'medium', 'hard'].map(d => [ps.filter(p => p.difficulty === d && st(p.id) === 'solved').length, ps.filter(p => p.difficulty === d).length]);
+    const hints = ps.reduce((a, p) => a + (S.hints[p.id] || 0), 0), sols = ps.filter(p => S.sol[p.id]).length;
+    const ind = s.filter(p => !S.sol[p.id]).length;
+    const score = (s.length - 0.5 * s.filter(p => S.sol[p.id]).length) / n;
+    const label = s.length === n ? ['Done', 'solved'] : r.length && r.length >= s.length ? ['Needs work', 'review'] : score >= .6 ? ['Strong', 'solved'] : s.length || r.length ? ['In progress', 'new'] : ['Not started', 'new'];
+    return {t, n, s: s.length, r: r.length, u: n - s.length - r.length, diff, hints, sols, ind, score, label};
+  }).sort((a, b) => a.score - b.score || b.r - a.r);
+
+  const diffTot = ['easy', 'medium', 'hard'].map(d => { const ps = PS.filter(p => p.difficulty === d); return [d, ps.filter(p => st(p.id) === 'solved').length, ps.length]; });
+  const ins = [];
+  const notStarted = rows.filter(r => r.s + r.r === 0);
+  if (!solved.length) ins.push(['Start anywhere', 'Nothing solved yet. A <a href="#/session">mixed set of 5</a> is a quick way to see where you stand.']);
+  if (rows[0] && solved.length) ins.push([`Weakest: ${esc(rows[0].t.name)}`, `${rows[0].s} of ${rows[0].n} solved${rows[0].r ? `, ${rows[0].r} flagged` : ''}. <a href="#/problems/${rows[0].t.id}">Work through it next</a>.`]);
+  if (review.length) ins.push([`${review.length} flagged for review`, `Redo them cold before learning anything new. <a href="#/review">Open the review queue</a>.`]);
+  if (solved.length >= 4) { const share = peeked.length / solved.length; ins.push([`${Math.round(100 * clean.length / solved.length)}% solved with no help`, share > .4 ? `You opened the solution on ${peeked.length} of ${solved.length} solves. Retry those in a few days without it.` : withHint.length ? `${withHint.length} solve${withHint.length === 1 ? '' : 's'} needed a hint but not the solution, which is good practice.` : 'Nice: almost everything solved without help.']); }
+  const hard = diffTot[2]; if (solved.length && hard[1] === 0) ins.push(['No hard problems yet', `Exams always have some. <button class="link" data-go="hard">Try one now</button>.`]);
+  if (notStarted.length && solved.length) ins.push([`${notStarted.length} topic${notStarted.length === 1 ? '' : 's'} untouched`, notStarted.map(r => `<a href="#/problems/${r.t.id}">${esc(r.t.name)}</a>`).join(', ') + '.']);
+  if (left > 0 && solved.length < N) ins.push(['Pace to finish', `${N - solved.length} left (about ${Math.round(minsLeft / 6) / 10} h). That's ~${pace} a day to finish by Sunday.`]);
+  const near = rows.filter(r => r.n - r.s > 0 && r.n - r.s <= 2 && r.s > 0); if (near.length) ins.push(['Almost there', near.map(r => `${esc(r.t.name)} (${r.n - r.s} left)`).join(', ') + '.']);
+
+  return `
+  <div class="eyebrow">Progress</div>
+  <h1>${solved.length ? `${Math.round(100 * solved.length / N)}% of the bank solved` : 'Your progress'}</h1>
+  <p class="sub">${solved.length} of ${N} problems · ${review.length} flagged · ${active.size} active day${active.size === 1 ? '' : 's'}</p>
+  <div class="kpis">
+    <div class="card kpi"><h2>Solved</h2><div class="big">${solved.length}<span class="of"> / ${N}</span></div><div class="bar"><i style="width:${100 * solved.length / N}%;background:var(--green)"></i></div></div>
+    <div class="card kpi"><h2>No help used</h2><div class="big">${clean.length}</div><div class="meta">${withHint.length} with hints · ${peeked.length} after the solution</div></div>
+    <div class="card kpi"><h2>Streak</h2><div class="big">${streak}<span class="of"> day${streak === 1 ? '' : 's'}</span></div><div class="meta">${perDay[13]} solved today</div></div>
+    <div class="card kpi"><h2>Time left in bank</h2><div class="big">${Math.round(minsLeft / 6) / 10}<span class="of"> h</span></div><div class="meta">~${pace}/day to finish by Sunday</div></div>
+  </div>
+
+  <div class="pgrid">
+    <section class="card"><h2>Insights</h2>
+      ${ins.length ? `<ul class="ins">${ins.map(([h, b]) => `<li><b>${h}</b><span>${b}</span></li>`).join('')}</ul>` : '<p class="sub">Solve a few problems to see insights.</p>'}
+    </section>
+    <section class="card"><h2>Last 14 days<span class="r">${perDay.reduce((a, b) => a + b, 0)} solved</span></h2>
+      <div class="days" role="img" aria-label="Problems solved per day over the last 14 days">${perDay.map((v, i) => `<div class="day${i === 13 ? ' today' : ''}" title="${days[i].toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'})}: ${v} solved"><span class="dv">${v || ''}</span><i style="height:${v ? Math.max(8, 100 * v / maxDay) : 3}%"></i><span class="dl">${days[i].toLocaleDateString(undefined, {weekday: 'narrow'})}</span></div>`).join('')}</div>
+      <h2 style="margin-top:18px">By difficulty</h2>
+      ${diffTot.map(([d, a, b]) => `<div class="bar-row"><div class="bar-top"><b>${d[0].toUpperCase() + d.slice(1)}</b><span>${a} / ${b}</span></div><div class="bar"><i style="width:${100 * a / b}%;background:${d === 'easy' ? 'var(--green)' : d === 'medium' ? 'var(--blue)' : 'var(--red)'}"></i></div></div>`).join('')}
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>By topic<span class="r">weakest first</span></h2>
+    <div class="legend"><span><i style="background:var(--green)"></i>Solved</span><span><i style="background:#e6b54a"></i>Flagged</span><span><i style="background:rgba(0,0,0,.1)"></i>Not yet</span></div>
+    <div class="scroll"><table class="tt">
+      <thead><tr><th>Topic</th><th class="w">Progress</th><th>Easy</th><th>Med</th><th>Hard</th><th>Hints</th><th>Solutions viewed</th><th>Status</th></tr></thead>
+      <tbody>${rows.map(r => `<tr>
+        <td><a href="#/problems/${r.t.id}" class="tl">${tile({topic: r.t.id})}<span>${esc(r.t.name)}</span></a></td>
+        <td class="w"><div class="stack" title="${r.s} solved, ${r.r} flagged, ${r.u} not yet"><i style="width:${100 * r.s / r.n}%;background:var(--green)"></i><i style="width:${100 * r.r / r.n}%;background:#e6b54a"></i></div><span class="frac">${r.s}/${r.n}</span></td>
+        ${r.diff.map(([a, b]) => `<td class="num">${b ? `${a}/${b}` : '–'}</td>`).join('')}
+        <td class="num">${r.hints}</td><td class="num">${r.sols}</td>
+        <td><span class="st ${r.label[1]}">${r.label[0]}</span></td></tr>`).join('')}</tbody>
+    </table></div>
+  </section>
+  <p class="kb" style="margin-top:16px">Progress is stored in this browser. <button class="link" id="b-reset">Reset all progress</button></p>`;
+}
+
 /* ── Router ────────────────────────────────────── */
 function parse(){
   const h = location.hash.replace(/^#\/?/, '').split('/');
@@ -218,6 +296,7 @@ function parse(){
   if (h[0] === 'problems') return {view: 'problems', topic: h[1] || ''};
   if (h[0] === 'review') return {view: 'review'};
   if (h[0] === 'session') return {view: 'session'};
+  if (h[0] === 'progress') return {view: 'progress'};
   return {view: 'home'};
 }
 let lastId = null;
@@ -225,7 +304,7 @@ function render(){
   const r = parse(), v = $('#view');
   if (r.view === 'problem' && r.id !== lastId) { showSol = false; }
   lastId = r.view === 'problem' ? r.id : r.view === 'session' && S.session ? S.session.ids[S.session.i] : null;
-  v.innerHTML = r.view === 'home' ? home() : r.view === 'problem' ? problemView(r.id) : r.view === 'session' ? sessionView() : listView(r);
+  v.innerHTML = r.view === 'home' ? home() : r.view === 'problem' ? problemView(r.id) : r.view === 'session' ? sessionView() : r.view === 'progress' ? progressView() : listView(r);
   renderSide(r); math(v); drawSpark();
   $('#side').classList.remove('open');
 }
@@ -236,7 +315,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-go],#ask'); if (!t) return;
   const p = current();
   if (t.id === 'b-hint' && p) { S.hints[p.id] = Math.min(p.hints.length, (S.hints[p.id] || 0) + 1); save(); render(); }
-  else if (t.id === 'b-sol') { showSol = !showSol; render(); }
+  else if (t.id === 'b-sol') { showSol = !showSol; if (showSol && p) { S.sol[p.id] = true; save(); } render(); }
   else if (t.id === 'b-solved' && p) { setStatus(p.id, 'solved'); render(); }
   else if (t.id === 'b-review' && p) { setStatus(p.id, 'review'); render(); }
   else if (t.id === 'b-pin' && p) { if (S.pinned[p.id]) delete S.pinned[p.id]; else S.pinned[p.id] = true; save(); render(); }
@@ -251,6 +330,7 @@ document.addEventListener('click', e => {
     else if (g === 'weak') { const w = DB.topics.map(t => ({t, r: DB.problems.filter(x => x.topic === t.id && status(x.id) === 'solved').length / DB.problems.filter(x => x.topic === t.id).length})).sort((a, b) => a.r - b.r)[0].t; const c = DB.problems.filter(x => x.topic === w.id && status(x.id) !== 'solved'); location.hash = '#/p/' + (c[0] || DB.problems.find(x => x.topic === w.id)).id; }
   }
   else if (t.id === 'ask' || t.id === 'open-search' || t.id === 'open-search-m') openPal();
+  else if (t.id === 'b-reset') { if (t.dataset.arm) { const keep = S.session; S = load(); S = Object.assign(S, {status:{}, pinned:{}, notes:{}, recent:[], solvedLog:[], hints:{}, sol:{}, firstSeen:{}, session:null}); save(); render(); } else { t.dataset.arm = '1'; t.textContent = 'Click again to erase everything'; setTimeout(() => { if (t.isConnected) { delete t.dataset.arm; t.textContent = 'Reset all progress'; } }, 4000); } }
   else if (t.id === 'open-side') $('#side').classList.add('open');
   else if (t.id === 'close-side') $('#side').classList.remove('open');
 });
