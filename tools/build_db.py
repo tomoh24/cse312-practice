@@ -356,11 +356,11 @@ add("bounds","medium","Chebyshev both ways",
   r"\(P(|X-50|\ge10)\le\tfrac{25}{100}\), so \(P(40<X<60)\ge\tfrac34\)."],
  r"\(\le\tfrac19\); \(\ge\tfrac34\)","Chebyshev",4)
 add("bounds","medium","Chernoff for 1000 flips",
- r"Flip a fair coin 1000 times. Use the Chernoff bound \(P(X\ge(1+\delta)\mu)\le e^{-\delta^2\mu/3}\) to bound the probability of at least 600 heads.",
- [r"μ = 500. Solve 600 = (1+δ)500."],
- [r"\(\delta = 600/500 - 1 = 0.2\).",
-  r"\(e^{-0.2^2\cdot500/3} = e^{-20/3}\)."],
- r"\(\le e^{-20/3}\approx0.0013\)","Chernoff",4)
+ r"Flip a fair coin 1000 times. Use the Chernoff bound from the exam sheet, \(P(|X-\mu|\ge\delta\mu)\le e^{-\delta^2\mu/4}\) for \(\delta\in[0,1]\), to bound the probability of at least 600 heads.",
+ [r"μ = 500. At least 600 heads means X − μ ≥ 100 = δμ.", r"The one-sided event is contained in the two-sided one."],
+ [r"\(\delta = 100/500 = 0.2\), which is in \([0,1]\).",
+  r"\(P(X\ge600)\le P(|X-500|\ge100)\le e^{-0.2^2\cdot500/4} = e^{-5}\)."],
+ r"\(\le e^{-5}\approx0.0067\)","Chernoff",4)
 add("bounds","easy","Union bound on servers",
  r"50 servers each fail on a given day with probability 0.002. Bound the probability at least one fails, without assuming independence. If they are independent, what is the exact value?",
  [r"Union bound needs no independence."],
@@ -368,12 +368,13 @@ add("bounds","easy","Union bound on servers",
   r"Independent: \(1 - 0.998^{50}\approx0.0953\)."],
  r"\(\le0.1\); exact \(\approx0.095\)","union bound",3)
 add("bounds","hard","Three bounds, one tail",
- r"\(X\sim\text{Bin}(100, 0.5)\). Bound \(P(X\ge75)\) with Markov, Chebyshev and Chernoff (\(e^{-\delta^2\mu/3}\)). Which is tightest?",
- [r"μ = 50, Var = 25.",r"Chebyshev: bound the one-sided event by the two-sided one."],
+ r"\(X\sim\text{Bin}(100, 0.5)\). Bound \(P(X\ge75)\) with Markov, Chebyshev and the exam sheet's Chernoff bound \(P(|X-\mu|\ge\delta\mu)\le e^{-\delta^2\mu/4}\). Which is tightest?",
+ [r"μ = 50, Var = 25.",r"Chebyshev and Chernoff: bound the one-sided event by the two-sided one."],
  [r"Markov: \(50/75 \approx 0.667\).",
   r"Chebyshev: \(P(|X-50|\ge25)\le 25/625 = 0.04\).",
-  r"Chernoff: \(\delta = 0.5\), \(e^{-0.25\cdot50/3}\approx0.0155\). Chernoff is tightest."],
- r"\(0.667,\ 0.04,\ 0.0155\)","comparing bounds",6)
+  r"Chernoff: \(\delta = 25/50 = 0.5\), \(e^{-0.25\cdot50/4} = e^{-3.125}\approx0.044\).",
+  r"Chebyshev wins here by a hair. Chernoff only pulls ahead for larger \(\mu\) or \(\delta\)."],
+ r"\(0.667,\ 0.04,\ 0.044\); Chebyshev is tightest","comparing bounds",6)
 
 # ── MLE ────────────────────────────────────────────────────
 add("mle","easy","Bernoulli MLE",

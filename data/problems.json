@@ -961,15 +961,16 @@
    "topic": "bounds",
    "difficulty": "medium",
    "title": "Chernoff for 1000 flips",
-   "statement": "Flip a fair coin 1000 times. Use the Chernoff bound \\(P(X\\ge(1+\\delta)\\mu)\\le e^{-\\delta^2\\mu/3}\\) to bound the probability of at least 600 heads.",
+   "statement": "Flip a fair coin 1000 times. Use the Chernoff bound from the exam sheet, \\(P(|X-\\mu|\\ge\\delta\\mu)\\le e^{-\\delta^2\\mu/4}\\) for \\(\\delta\\in[0,1]\\), to bound the probability of at least 600 heads.",
    "hints": [
-    "μ = 500. Solve 600 = (1+δ)500."
+    "μ = 500. At least 600 heads means X − μ ≥ 100 = δμ.",
+    "The one-sided event is contained in the two-sided one."
    ],
    "steps": [
-    "\\(\\delta = 600/500 - 1 = 0.2\\).",
-    "\\(e^{-0.2^2\\cdot500/3} = e^{-20/3}\\)."
+    "\\(\\delta = 100/500 = 0.2\\), which is in \\([0,1]\\).",
+    "\\(P(X\\ge600)\\le P(|X-500|\\ge100)\\le e^{-0.2^2\\cdot500/4} = e^{-5}\\)."
    ],
-   "answer": "\\(\\le e^{-20/3}\\approx0.0013\\)",
+   "answer": "\\(\\le e^{-5}\\approx0.0067\\)",
    "tool": "Chernoff",
    "minutes": 4
   },
@@ -995,17 +996,18 @@
    "topic": "bounds",
    "difficulty": "hard",
    "title": "Three bounds, one tail",
-   "statement": "\\(X\\sim\\text{Bin}(100, 0.5)\\). Bound \\(P(X\\ge75)\\) with Markov, Chebyshev and Chernoff (\\(e^{-\\delta^2\\mu/3}\\)). Which is tightest?",
+   "statement": "\\(X\\sim\\text{Bin}(100, 0.5)\\). Bound \\(P(X\\ge75)\\) with Markov, Chebyshev and the exam sheet's Chernoff bound \\(P(|X-\\mu|\\ge\\delta\\mu)\\le e^{-\\delta^2\\mu/4}\\). Which is tightest?",
    "hints": [
     "μ = 50, Var = 25.",
-    "Chebyshev: bound the one-sided event by the two-sided one."
+    "Chebyshev and Chernoff: bound the one-sided event by the two-sided one."
    ],
    "steps": [
     "Markov: \\(50/75 \\approx 0.667\\).",
     "Chebyshev: \\(P(|X-50|\\ge25)\\le 25/625 = 0.04\\).",
-    "Chernoff: \\(\\delta = 0.5\\), \\(e^{-0.25\\cdot50/3}\\approx0.0155\\). Chernoff is tightest."
+    "Chernoff: \\(\\delta = 25/50 = 0.5\\), \\(e^{-0.25\\cdot50/4} = e^{-3.125}\\approx0.044\\).",
+    "Chebyshev wins here by a hair. Chernoff only pulls ahead for larger \\(\\mu\\) or \\(\\delta\\)."
    ],
-   "answer": "\\(0.667,\\ 0.04,\\ 0.0155\\)",
+   "answer": "\\(0.667,\\ 0.04,\\ 0.044\\); Chebyshev is tightest",
    "tool": "comparing bounds",
    "minutes": 6
   },
